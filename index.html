@@ -713,7 +713,10 @@ table.data-table tr:hover td { background:#fafbff; }
           }, 45000);
 
           function onMessage(event) {
-            if (event.source !== frame.contentWindow || !event.data || event.data.requestId !== requestId) return;
+            // Apps Script javobni ichma-ich iframe'dan yuboradi, shuning uchun event.source
+            // frame.contentWindow'ga teng bo'lmaydi. Manba domeni va requestId tekshiriladi.
+            if (!/^https:\/\/([a-z0-9-]+\.)*(script\.google\.com|googleusercontent\.com)$/i.test(event.origin)) return;
+            if (!event.data || event.data.requestId !== requestId) return;
             clearTimeout(timeout);
             window.removeEventListener('message', onMessage);
             frame.remove();
@@ -937,6 +940,9 @@ function login() {
       loadAllowedSections(function() {
         setTimeout(function() { autoLoadAllSections(); }, 300);
       });
+    })
+    .withFailureHandler(function(err) {
+      alert("Kirib bo'lmadi: " + ((err && err.message) || "server javob bermadi."));
     })
     .checkLogin(u, p);
 }
