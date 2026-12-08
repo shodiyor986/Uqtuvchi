@@ -1,2034 +1,1296 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=yes">
-<meta name="theme-color" content="#4361ee">
-<title>EduPanel | Admin</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>EduPanel</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-:root {
-  --bg:#f0f4ff; --card:#ffffff; --text:#1a1a2e; --muted:#6c757d;
-  --primary:#4361ee; --primary-light:#eef0fd; --success:#2dc97e;
-  --danger:#f72585; --warning:#f9a825; --border:#e2e8f8;
-  --shadow:0 2px 12px rgba(0,0,0,0.06); --radius:16px;
-  --sidebar-w:260px;
-}
-body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1524;
+    --surface: #151d30;
+    --surface2: #1c2740;
+    --line: rgba(255,255,255,.07);
+    --line2: rgba(255,255,255,.13);
+    --txt: #eef2f8;
+    --mut: #8a9ab5;
+    --prim: #4361ee;
+    --prim2: #2d47c9;
+    --gold: #f5b942;
+    --gold2: #c98f1a;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --terra: #d1694b;
+    --top: 0px;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg); color: var(--txt); overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(67,97,238,.15) 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 110%, rgba(245,185,66,.08) 0%, transparent 55%);
+  }
+  [data-ic] { display: inline-flex; align-items: center; justify-content: center; }
+  .sp { flex: 0 0 40px; }
+  .sub { font-size: 12.5px; color: var(--mut); }
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 16px; padding: 16px; margin-bottom: 12px;
+  }
+  .card h3 { font-size: 16px; margin-bottom: 12px; }
+  .lb { display: block; font-size: 12.5px; color: var(--mut); margin: 14px 0 6px; font-weight: 600; }
+  .hint { font-size: 12px; color: var(--mut); margin-top: 10px; line-height: 1.5; }
+  .note {
+    font-size: 12.5px; line-height: 1.5; color: #f3d27a; margin-top: 12px; padding: 10px 12px;
+    background: rgba(245,185,66,.1); border: 1px solid rgba(245,185,66,.3); border-radius: 12px;
+  }
+  .err-box {
+    font-size: 13px; line-height: 1.5; color: #ffb8b8; margin-top: 10px; padding: 10px 12px;
+    background: rgba(231,76,60,.12); border: 1px solid rgba(231,76,60,.35); border-radius: 12px;
+  }
+  .ok-box {
+    font-size: 13px; line-height: 1.5; color: #b8ffd0; margin-top: 10px; padding: 10px 12px;
+    background: rgba(46,204,113,.12); border: 1px solid rgba(46,204,113,.35); border-radius: 12px;
+  }
+  input, select, textarea {
+    width: 100%; background: var(--bg2); border: 1px solid var(--line2); border-radius: 12px;
+    padding: 12px 13px; color: var(--txt); font: inherit; font-size: 15px; outline: none;
+    -webkit-user-select: text; user-select: text;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--prim); }
+  textarea { min-height: 80px; resize: vertical; }
+  select option { color: #000; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border: 0; border-radius: 12px; padding: 12px 16px; font: inherit; font-size: 14px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+    background: linear-gradient(135deg, var(--prim), var(--prim2)); color: #fff;
+  }
+  .btn.gold { background: linear-gradient(135deg, #f5c95a, var(--gold2)); color: #1e1500; }
+  .btn.ghost { background: var(--surface2); color: var(--txt); border: 1px solid var(--line2); }
+  .btn.danger { background: rgba(231,76,60,.16); color: #ffb8a6; border: 1px solid rgba(231,76,60,.35); }
+  .btn.green { background: rgba(46,204,113,.18); color: #b8ffd0; border: 1px solid rgba(46,204,113,.35); }
+  .btn.sm { padding: 8px 12px; font-size: 12.5px; border-radius: 10px; }
+  .btn.primary { width: 100%; padding: 14px; font-size: 15px; border-radius: 14px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .tag {
+    display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 9px;
+    border-radius: 9px; margin-top: 2px; align-self: flex-start;
+  }
+  .tag.gold { background: rgba(245,185,66,.16); color: #f3d27a; }
+  .tag.prim { background: rgba(67,97,238,.18); color: #8fa6ff; }
+  .tag.terra { background: rgba(231,76,60,.18); color: #ffb8a6; }
+  .tag.green { background: rgba(46,204,113,.16); color: #7fe6a5; }
+  .empty {
+    text-align: center; padding: 34px 16px; color: var(--mut);
+    display: flex; flex-direction: column; gap: 6px; font-size: 14px;
+  }
+  .empty b { color: var(--txt); font-size: 15px; }
+  .ico {
+    width: 52px; height: 52px; border-radius: 14px; flex: none; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; font-size: 26px;
+    background: linear-gradient(145deg, #2d47c9, #1a2547); border: 1px solid rgba(255,255,255,.1);
+  }
+  .ico.sm { width: 40px; height: 40px; border-radius: 11px; font-size: 20px; }
 
-/* AUTH */
-.auth-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#4361ee,#7b2ff7); padding:20px; }
-.auth-card { background:white; border-radius:32px; padding:40px 28px; width:100%; max-width:360px; box-shadow:0 24px 48px rgba(0,0,0,0.15); }
-.auth-logo { width:72px; height:72px; background:linear-gradient(135deg,#4361ee,#7b2ff7); border-radius:24px; display:flex; align-items:center; justify-content:center; font-size:36px; margin:0 auto 20px; color:white; }
-.auth-card h3 { text-align:center; font-weight:700; margin-bottom:28px; font-size:1.6rem; }
-.form-control { width:100%; padding:14px 16px; border:2px solid var(--border); border-radius:14px; font-size:1rem; background:white; margin-bottom:12px; }
-.form-control:focus { outline:none; border-color:var(--primary); }
-.btn { width:100%; padding:14px; border:none; border-radius:14px; font-size:1rem; font-weight:600; cursor:pointer; transition:0.2s; }
-.btn-primary { background:linear-gradient(90deg,#4361ee,#7b2ff7); color:white; }
-.btn-success { background:linear-gradient(90deg,#2dc97e,#1aab64); color:white; }
-.link-auth { color:#4361ee; text-decoration:none; font-weight:600; cursor:pointer; }
-.hidden { display:none !important; }
-#adminPanel { display:none; }
+  /* LOGIN */
+  #loginScreen {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px;
+    background: radial-gradient(circle at 50% 35%, #1a2547, var(--bg) 75%);
+    overflow-y: auto;
+  }
+  #loginScreen .logo {
+    width: 80px; height: 80px; border-radius: 20px; margin-bottom: 18px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--prim), var(--gold2));
+    font-size: 38px;
+    box-shadow: 0 12px 40px rgba(67,97,238,.3);
+  }
+  #loginScreen h1 { font-size: 26px; margin-bottom: 6px; }
+  #loginScreen .brand-sub { color: var(--mut); font-size: 14px; margin-bottom: 28px; }
+  #loginScreen .form-box {
+    width: 100%; max-width: 400px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 20px; padding: 22px;
+  }
+  #loginScreen .tabs {
+    display: flex; gap: 6px; margin-bottom: 16px;
+    background: var(--bg2); padding: 4px; border-radius: 12px;
+  }
+  #loginScreen .tab {
+    flex: 1; padding: 9px; text-align: center; font-size: 13px; font-weight: 600;
+    border-radius: 9px; cursor: pointer; color: var(--mut); background: transparent; border: 0;
+  }
+  #loginScreen .tab.on { background: var(--prim); color: #fff; }
+  #loginScreen .tg-info {
+    background: rgba(67,97,238,.1); border: 1px solid rgba(67,97,238,.3);
+    border-radius: 12px; padding: 12px; margin-bottom: 14px; font-size: 13px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  #loginScreen .tg-info .tg-av {
+    width: 36px; height: 36px; border-radius: 50%; flex: none;
+    background: linear-gradient(135deg, var(--prim2), var(--gold2));
+    display: flex; align-items: center; justify-content: center; font-weight: 700;
+  }
+  #loginScreen .tg-info b { font-size: 13.5px; display: block; }
+  #loginScreen .links {
+    display: flex; justify-content: space-between; margin-top: 14px; font-size: 12.5px;
+  }
+  #loginScreen .links a { color: var(--prim); text-decoration: none; cursor: pointer; }
 
-/* SIDEBAR */
-.sidebar { width:var(--sidebar-w); height:100vh; background:linear-gradient(180deg,#4361ee,#7b2ff7); position:fixed; left:0; top:0; padding:24px 0; display:flex; flex-direction:column; z-index:200; overflow-y:auto; transition:transform 0.3s ease; }
-.sidebar.collapsed { transform:translateX(-100%); }
-.sidebar-logo { color:white; font-size:1.25rem; font-weight:800; padding:0 24px 20px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
-.sidebar-logo span { font-size:0.75rem; opacity:0.7; display:block; }
-.sidebar-scroll { flex:1; overflow-y:auto; }
-.nav-item { margin:2px 12px; }
-.nav-link { color:rgba(255,255,255,0.75); border-radius:12px; padding:11px 16px; font-weight:600; display:flex; align-items:center; gap:10px; cursor:pointer; font-size:0.92rem; }
-.nav-link.active { background:rgba(255,255,255,0.18); color:white; }
-.nav-link.super-admin-link { background:linear-gradient(90deg,#f9a825,#f72585); color:white; margin-bottom:8px; box-shadow:0 4px 12px rgba(249,168,37,0.4); }
-.nav-link.super-admin-link.active { background:linear-gradient(90deg,#e09600,#d81b60); }
-.nav-link:hover:not(.active):not(.super-admin-link) { background:rgba(255,255,255,0.08); }
-.sidebar-footer { margin-top:auto; padding:12px; }
-.btn-logout { width:100%; background:rgba(255,255,255,0.12); color:white; border:2px solid rgba(255,255,255,0.2); border-radius:12px; padding:10px; font-weight:700; cursor:pointer; }
-.btn-logout:hover { background:rgba(255,255,255,0.2); }
-.sidebar-refresh { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); padding:6px 10px; border-radius:10px; color:white; cursor:pointer; font-size:14px; flex-shrink:0; }
-.sidebar-refresh:hover { background:rgba(255,255,255,0.3); }
-.sidebar-refresh.spinning { animation:spinRefresh 0.8s linear; }
-.sidebar-close-btn { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); padding:6px 10px; border-radius:10px; color:white; cursor:pointer; font-size:14px; flex-shrink:0; display:flex; align-items:center; justify-content:center; width:32px; height:32px; }
-.sidebar-close-btn:hover { background:rgba(255,255,255,0.3); }
-@keyframes spinRefresh { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
-
-/* MENU TOGGLE */
-.menu-toggle-btn { position:fixed; top:16px; left:16px; z-index:250; background:linear-gradient(135deg,#4361ee,#7b2ff7); color:white; border:none; width:44px; height:44px; border-radius:12px; cursor:pointer; font-size:20px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(67,97,238,0.4); transition:all 0.3s; }
-.menu-toggle-btn:hover { transform:scale(1.05); }
-.menu-toggle-btn.with-sidebar { left:calc(var(--sidebar-w) + 16px); }
-
-/* OVERLAY */
-.sidebar-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:190; display:none; }
-.sidebar-overlay.active { display:block; }
-
-/* MOBILE HEADER */
-.mobile-header { background:linear-gradient(135deg,#4361ee,#7b2ff7); color:white; padding:16px 20px 16px 72px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:150; }
-.header-logo { font-size:1.2rem; font-weight:800; }
-.user-info { display:flex; gap:8px; align-items:center; font-size:0.85rem; }
-.logout-btn { background:rgba(255,255,255,0.2); border:none; padding:6px 12px; border-radius:20px; color:white; cursor:pointer; }
-.refresh-btn { background:rgba(255,255,255,0.2); border:none; padding:6px 10px; border-radius:20px; color:white; cursor:pointer; font-size:14px; }
-.refresh-btn.spinning { animation:spinRefresh 0.8s linear; }
-
-/* BANNER */
-.banner-container { background:var(--warning); color:#1a1a2e; padding:10px 0; overflow:hidden; white-space:nowrap; position:relative; z-index:99; }
-.banner-text { display:inline-block; padding-left:100%; animation:marquee 25s linear infinite; font-weight:600; font-size:0.9rem; }
-@keyframes marquee { 0% { transform:translateX(0); } 100% { transform:translateX(-100%); } }
-.banner-close { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.2); border:none; border-radius:20px; width:24px; height:24px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; color:white; }
-
-/* MAIN */
-.main-content { padding:20px 16px; padding-bottom:80px; min-height:100vh; margin-left:var(--sidebar-w); transition:margin-left 0.3s ease; }
-.main-content.full-width { margin-left:0; }
-.section { display:none; }
-.section.active { display:block; animation:fadeIn 0.3s; }
-@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
-
-.page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
-.page-title { font-size:1.3rem; font-weight:800; }
-
-.card { background:var(--card); border-radius:16px; padding:20px; box-shadow:var(--shadow); margin-bottom:16px; }
-.card-title { font-size:1rem; font-weight:700; margin-bottom:14px; color:var(--text); }
-
-.form-group { margin-bottom:14px; }
-.form-label { display:block; font-size:0.85rem; font-weight:600; color:var(--muted); margin-bottom:6px; }
-.form-input, .form-select { width:100%; padding:12px 14px; border:2px solid var(--border); border-radius:12px; font-size:0.95rem; background:white; font-family:inherit; }
-.form-input:focus, .form-select:focus { outline:none; border-color:var(--primary); }
-
-.btn-primary-sm { background:linear-gradient(90deg,#4361ee,#7b2ff7); color:white; border:none; padding:10px 20px; border-radius:10px; cursor:pointer; font-weight:600; font-size:0.9rem; }
-.btn-primary-sm:hover { opacity:0.9; }
-.btn-secondary-sm { background:#eef0fd; color:#4361ee; border:2px solid #4361ee; padding:8px 16px; border-radius:10px; cursor:pointer; font-weight:600; font-size:0.85rem; }
-.btn-secondary-sm:hover { background:#4361ee; color:white; }
-.btn-icon { background:var(--primary-light); color:var(--primary); border:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600; font-size:0.85rem; display:inline-flex; align-items:center; gap:6px; }
-.btn-icon:hover { background:var(--primary); color:white; }
-.btn-icon.danger { background:#ffe0ec; color:var(--danger); }
-.btn-icon.danger:hover { background:var(--danger); color:white; }
-
-.list-item { display:flex; align-items:center; gap:12px; padding:12px 14px; background:var(--card); border:1px solid var(--border); border-radius:12px; margin-bottom:8px; }
-.list-item:hover { border-color:var(--primary); }
-.list-item-info { flex:1; min-width:0; }
-.list-item-title { font-weight:600; font-size:0.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.list-item-sub { font-size:0.8rem; color:var(--muted); margin-top:2px; }
-.list-item-actions { display:flex; gap:6px; flex-shrink:0; flex-wrap:wrap; }
-
-.table-wrap { overflow-x:auto; border-radius:12px; }
-table.data-table { width:100%; border-collapse:collapse; background:white; }
-table.data-table th { background:var(--primary-light); color:var(--primary); padding:10px 12px; text-align:left; font-size:0.85rem; font-weight:700; }
-table.data-table td { padding:10px 12px; border-top:1px solid var(--border); font-size:0.9rem; }
-table.data-table tr:hover td { background:#fafbff; }
-
-.empty { text-align:center; padding:40px 20px; color:var(--muted); }
-.empty-icon { font-size:3rem; margin-bottom:10px; opacity:0.5; }
-
-.loading { text-align:center; padding:30px; color:var(--muted); }
-.spinner { width:36px; height:36px; border:4px solid #dbe2ff; border-top-color:var(--primary); border-radius:50%; animation:spinRefresh 0.9s linear infinite; margin:0 auto 12px; }
-
-.badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600; }
-.badge-primary { background:var(--primary-light); color:var(--primary); }
-
-.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; z-index:1000; padding:16px; }
-.modal-card { background:white; border-radius:24px; padding:26px 22px; width:100%; max-width:480px; position:relative; max-height:90vh; overflow-y:auto; }
-.modal-close { position:absolute; top:14px; right:14px; background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--muted); }
-
-.filename-modal .modal-card { max-width:420px; }
-.filename-modal h4 { margin-bottom:16px; font-size:1.1rem; }
-.filename-modal input { width:100%; padding:12px 14px; border:2px solid var(--border); border-radius:12px; font-size:1rem; margin-bottom:16px; font-family:inherit; }
-.filename-modal input:focus { outline:none; border-color:var(--primary); }
-.filename-modal .btn-row { display:flex; gap:10px; }
-.filename-modal .btn-row button { flex:1; padding:12px; border:none; border-radius:10px; font-weight:700; cursor:pointer; font-size:0.95rem; }
-.filename-modal .btn-row .btn-ok { background:#4361ee; color:white; }
-.filename-modal .btn-row .btn-cancel { background:#eee; color:#333; }
-
-.toast-notification { position:fixed; top:80px; left:50%; transform:translateX(-50%); background:#4361ee; color:white; padding:12px 24px; border-radius:12px; font-weight:600; font-size:0.9rem; box-shadow:0 8px 24px rgba(67,97,238,0.4); z-index:9999; animation:toastIn 0.3s ease; max-width:90%; text-align:center; }
-@keyframes toastIn { from { opacity:0; transform:translateX(-50%) translateY(-20px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
-.toast-notification.success { background:#2dc97e; }
-.toast-notification.error { background:#f72585; }
-
-.admin-card { background:var(--card); border-radius:16px; padding:16px; box-shadow:var(--shadow); margin-bottom:12px; }
-.admin-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; flex-wrap:wrap; gap:8px; }
-.admin-card-name { font-weight:700; font-size:1rem; }
-.admin-card-login { font-size:0.85rem; color:var(--muted); }
-.admin-sections { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-.section-toggle { display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:20px; font-size:0.8rem; cursor:pointer; border:1px solid var(--border); background:white; user-select:none; }
-.section-toggle.on { background:#d4f5e3; border-color:var(--success); color:#0d8043; }
-.section-toggle.off { background:#ffe0ec; border-color:var(--danger); color:#c11c69; }
-
-.stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:16px; }
-.stat-card { background:var(--card); border-radius:14px; padding:16px; box-shadow:var(--shadow); text-align:center; }
-.stat-value { font-size:1.8rem; font-weight:800; color:var(--primary); }
-.stat-label { font-size:0.8rem; color:var(--muted); margin-top:4px; }
-
-.schedule-day { margin-bottom:16px; }
-.schedule-day-title { font-weight:700; font-size:1rem; margin-bottom:8px; color:var(--primary); }
-.lesson-item { display:flex; gap:12px; padding:12px; background:var(--card); border-radius:12px; margin-bottom:8px; border-left:4px solid var(--primary); box-shadow:var(--shadow); }
-.lesson-time { font-weight:700; color:var(--primary); font-size:0.9rem; flex-shrink:0; }
-.lesson-info { flex:1; }
-.lesson-subject { font-weight:600; font-size:0.95rem; }
-.lesson-group { font-size:0.85rem; color:var(--muted); margin-top:2px; }
-
-.upload-area { border:2px dashed var(--border); border-radius:14px; padding:24px; text-align:center; cursor:pointer; transition:0.2s; background:white; }
-.upload-area:hover { border-color:var(--primary); background:var(--primary-light); }
-.upload-icon { font-size:2.5rem; margin-bottom:8px; opacity:0.6; }
-
-.question-item { background:white; border-radius:12px; padding:14px; margin-bottom:10px; border:1px solid var(--border); position:relative; }
-.question-item .q-remove { position:absolute; top:8px; right:8px; background:#ffe0ec; color:var(--danger); border:none; border-radius:6px; width:26px; height:26px; cursor:pointer; font-weight:700; }
-.question-text { font-weight:600; margin-bottom:10px; font-size:0.95rem; }
-.option-row { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
-.option-input { display:flex; align-items:center; gap:6px; }
-.option-input label { font-weight:700; font-size:0.9rem; color:var(--primary); width:20px; }
-.option-input input[type=text] { flex:1; padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:0.85rem; font-family:inherit; }
-.option-input input[type=radio] { width:18px; height:18px; }
-.correct-badge { display:inline-block; padding:2px 8px; border-radius:6px; background:#d4f5e3; color:#0d8043; font-size:0.7rem; font-weight:700; margin-left:6px; }
-
-.student-item { display:flex; align-items:center; justify-content:space-between; padding:12px; background:white; border-radius:12px; margin-bottom:8px; border:1px solid var(--border); gap:10px; flex-wrap:wrap; }
-.student-name { font-weight:600; font-size:0.95rem; flex:1; min-width:120px; }
-.attendance-btns { display:flex; gap:6px; }
-.att-btn { padding:6px 12px; border-radius:8px; border:2px solid; font-size:0.8rem; font-weight:600; cursor:pointer; background:white; }
-.att-btn.present { border-color:var(--success); color:var(--success); }
-.att-btn.present.active { background:var(--success); color:white; }
-.att-btn.late { border-color:var(--warning); color:var(--warning); }
-.att-btn.late.active { background:var(--warning); color:white; }
-.att-btn.absent { border-color:var(--danger); color:var(--danger); }
-.att-btn.absent.active { background:var(--danger); color:white; }
-
-/* WORD LAYOUT */
-#section-hujjat.active { display:flex; flex-direction:column; height:calc(100vh - 100px); margin:-20px -16px; margin-bottom:-80px; }
-.word-layout { display:flex; flex:1; min-height:0; background:#e6e6e6; position:relative; overflow:hidden; }
-.word-sidebar { width:290px; flex-shrink:0; background:#fff; border-right:1px solid #d0d7e8; display:flex; flex-direction:column; overflow:hidden; transition:width 0.3s, opacity 0.2s; }
-.word-sidebar.collapsed { width:0; opacity:0; pointer-events:none; border-right:none; }
-.word-sidebar-header { background:linear-gradient(135deg,#2b579a,#4361ee); color:white; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:0.9rem; gap:8px; flex-shrink:0; }
-.word-sidebar-header span.title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.word-sidebar-header button { background:rgba(255,255,255,0.2); border:none; color:white; width:28px; height:28px; border-radius:8px; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.new-doc-btn { margin:10px 12px; padding:10px 12px; border-radius:10px; border:2px dashed #4361ee; background:#eef0fd; color:#4361ee; font-weight:700; cursor:pointer; font-size:0.85rem; flex-shrink:0; }
-.new-doc-btn:hover { background:#4361ee; color:white; border-style:solid; }
-.saved-docs-list { flex:1; overflow-y:auto; padding:0 8px 12px; display:flex; flex-direction:column; gap:5px; }
-.empty-state { text-align:center; padding:30px 16px; color:var(--muted); font-size:0.85rem; line-height:1.5; }
-.empty-state small { opacity:0.75; font-size:0.75rem; }
-.saved-doc-item { display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:9px; cursor:pointer; border:1px solid #e2e8f8; background:#fafbff; }
-.saved-doc-item:hover { background:#eef0fd; border-color:#4361ee; }
-.saved-doc-item.active-doc { background:#e0e7ff; border-color:#4361ee; }
-.doc-icon { font-size:1.2rem; flex-shrink:0; }
-.doc-info { flex:1; overflow:hidden; min-width:0; }
-.doc-name { font-weight:600; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.doc-date { font-size:0.7rem; color:var(--muted); margin-top:1px; }
-.doc-delete { background:transparent; border:none; color:#f72585; cursor:pointer; padding:4px 6px; border-radius:6px; font-size:0.85rem; flex-shrink:0; }
-.doc-delete:hover { background:#f72585; color:white; }
-.word-editor-wrap { flex:1; position:relative; overflow:hidden; background:#e6e6e6; display:flex; flex-direction:column; min-width:0; }
-#wordIframe { width:100%; height:100%; border:0; display:block; background:#e6e6e6; }
-.word-loading { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#f8f9ff; z-index:5; gap:14px; }
-.word-loading p { color:var(--muted); font-size:0.9rem; font-weight:500; }
-.docs-toggle-btn { position:absolute; top:10px; left:10px; z-index:10; background:#2b579a; color:white; border:none; width:38px; height:38px; border-radius:10px; cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
-.docs-toggle-btn:hover { background:#1e3f7a; }
-.docs-toggle-btn.active { background:#4361ee; }
-
-/* BOTTOM NAV */
-.bottom-nav { position:fixed; bottom:0; left:0; right:0; background:var(--card); display:flex; justify-content:space-around; padding:8px 12px 20px; box-shadow:0 -2px 20px rgba(0,0,0,0.08); border-radius:24px 24px 0 0; z-index:100; overflow-x:auto; scrollbar-width:none; }
-.bottom-nav::-webkit-scrollbar { display:none; }
-.nav-item-bottom { display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; font-size:11px; color:var(--muted); cursor:pointer; padding:8px 12px; border-radius:30px; white-space:nowrap; flex-shrink:0; }
-.nav-item-bottom.active { color:var(--primary); background:var(--primary-light); }
-.nav-item-bottom .icon { font-size:22px; }
-.nav-item-bottom.super-admin-bottom { background:linear-gradient(90deg,#f9a825,#f72585); color:white; }
-
-/* RESPONSIVE */
-@media (min-width:1024px) {
-  .mobile-header, .bottom-nav { display:none; }
-  .sidebar { transform:translateX(0); }
-  .sidebar.collapsed { transform:translateX(-100%); }
-  .main-content { margin-left:var(--sidebar-w); padding:32px 40px; padding-bottom:20px; }
-  .main-content.full-width { margin-left:0; }
-  #section-hujjat.active { height:calc(100vh - 40px); margin:-32px -40px; margin-bottom:-20px; }
-}
-@media (max-width:1023px) {
-  .sidebar { box-shadow:4px 0 20px rgba(0,0,0,0.15); }
-  .main-content { margin-left:0; }
-  .word-sidebar { position:absolute; left:0; top:0; bottom:0; z-index:20; box-shadow:4px 0 20px rgba(0,0,0,0.15); width:280px; }
-  .word-sidebar.collapsed { transform:translateX(-100%); width:280px; opacity:1; pointer-events:none; }
-}
+  /* APP */
+  #app {
+    position: relative; z-index: 1; height: 100%; max-width: 560px; margin: 0 auto;
+    display: flex; flex-direction: column;
+  }
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(var(--top) + 14px) 16px 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark {
+    width: 32px; height: 32px; border-radius: 9px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--prim), var(--gold2)); font-size: 18px;
+  }
+  .wm { font-size: 19px; font-weight: 700; letter-spacing: .2px; }
+  .wm b { color: var(--gold); }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; overflow: hidden; flex: none;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
+    background: linear-gradient(135deg, var(--prim2), var(--gold2)); border: 1.5px solid var(--gold);
+    cursor: pointer;
+  }
+  #main { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 110px; }
+  .hero {
+    position: relative; overflow: hidden; border-radius: 20px; padding: 22px; margin-bottom: 14px;
+    background: linear-gradient(135deg, #1e2a52 0%, #0f1524 60%, #2a1d00 100%);
+    border: 1px solid rgba(245,185,66,.25); box-shadow: 0 12px 30px rgba(0,0,0,.3);
+  }
+  .hero::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 90% 10%, rgba(245,185,66,.18), transparent 45%);
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .eyebrow { font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  .hero h2 { font-size: 21px; margin: 6px 0 4px; }
+  .hero p { color: #c9d6ec; font-size: 13.5px; }
+  .sec { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 2px 10px; }
+  .sec h3 { font-size: 16px; font-weight: 700; }
+  .count { font-size: 12px; color: var(--mut); }
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .menu-item {
+    display: flex; flex-direction: column; gap: 10px; padding: 16px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    cursor: pointer; transition: all .2s;
+  }
+  .menu-item:active { background: var(--surface2); transform: scale(.98); }
+  .menu-item .mi-ico {
+    width: 46px; height: 46px; border-radius: 12px; display: flex;
+    align-items: center; justify-content: center; font-size: 22px;
+    background: linear-gradient(135deg, var(--prim), var(--prim2));
+  }
+  .menu-item b { font-size: 14.5px; }
+  .menu-item span { font-size: 12px; color: var(--mut); }
+  .app-row {
+    display: flex; align-items: center; gap: 13px; padding: 13px; margin-bottom: 10px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    cursor: pointer;
+  }
+  .app-row:active { background: var(--surface2); }
+  .app-row .ainfo { flex: 1; min-width: 0; }
+  .app-row b { font-size: 15px; display: block; }
+  .nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px;
+    z-index: 10; display: flex; justify-content: space-around;
+    background: rgba(10,14,26,.96); backdrop-filter: blur(12px); border-top: 1px solid var(--line);
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  .nav-btn {
+    flex: 1; background: none; border: 0; color: var(--mut); cursor: pointer; font: inherit;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0;
+  }
+  .nav-btn span { font-size: 10.5px; font-weight: 600; }
+  .nav-btn.on { color: var(--prim); }
+  .screen {
+    position: fixed; inset: 0; z-index: 40; background: var(--bg);
+    display: flex; flex-direction: column;
+  }
+  .bar {
+    display: flex; align-items: center; gap: 10px; padding: calc(var(--top) + 10px) 12px 10px;
+    border-bottom: 1px solid var(--line); background: var(--bg2);
+  }
+  .bar span:not(.sp) {
+    flex: 1; text-align: center; font-weight: 700; font-size: 15px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .iconbtn {
+    width: 40px; height: 40px; border-radius: 50%; flex: none; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); color: var(--txt);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dwrap { flex: 1; overflow-y: auto; padding: 18px 16px 40px; max-width: 560px; width: 100%; margin: 0 auto; }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0; border-radius: 12px; border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { background: var(--surface2); font-weight: 700; font-size: 12.5px; color: var(--mut); }
+  tr:last-child td { border-bottom: 0; }
+  .question {
+    padding: 14px; margin-bottom: 10px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  }
+  .question b { font-size: 14px; display: block; margin-bottom: 10px; }
+  .opt {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 6px;
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 10px;
+    cursor: pointer; transition: all .15s;
+  }
+  .opt:active { background: var(--surface2); }
+  .opt.on { border-color: var(--prim); background: rgba(67,97,238,.12); }
+  .opt .let {
+    width: 26px; height: 26px; border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface2); font-weight: 700; font-size: 12px;
+  }
+  .opt.on .let { background: var(--prim); color: #fff; }
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 90;
+    background: #1a2547; border: 1px solid rgba(245,185,66,.4); color: var(--txt);
+    padding: 11px 16px; border-radius: 14px; font-size: 14px; max-width: 88%; text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5);
+  }
+  .toast.err { background: #3a1a24; border-color: rgba(231,76,60,.4); color: #ffd6dc; }
+  #splash {
+    position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px;
+    background: radial-gradient(circle at 50% 40%, #1a2547, var(--bg) 70%);
+    transition: opacity .55s ease;
+  }
+  #splash.out { opacity: 0; pointer-events: none; }
+  .splash-mark {
+    width: 84px; height: 84px; border-radius: 22px;
+    display: flex; align-items: center; justify-content: center; font-size: 42px;
+    background: linear-gradient(135deg, var(--prim), var(--gold2));
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(67,97,238,.4); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(67,97,238,0); }
+  }
+  .swm { font-size: 26px; font-weight: 700; }
+  .swm b { color: var(--gold); }
+  .pbar { width: 180px; height: 4px; border-radius: 4px; background: var(--line2); overflow: hidden; }
+  .pbar b {
+    display: block; height: 100%; width: 0; border-radius: 4px;
+    background: linear-gradient(90deg, var(--prim), var(--gold)); transition: width 1.1s ease-out;
+  }
 </style>
 </head>
 <body>
 
-<!-- AUTH -->
-<div id="authSection" class="auth-wrap">
-  <div class="auth-card">
-    <div class="auth-logo">&#127891;</div>
-    <h3 id="authTitle">Kirish</h3>
-    <input type="text" id="user" class="form-control" placeholder="Login">
-    <input type="password" id="pass" class="form-control" placeholder="Parol">
-    <div id="loginBtns">
-      <button class="btn btn-primary" onclick="login()">Kirish</button>
-      <p style="text-align:center; margin-top:14px;">Akkauntingiz yo'qmi? <a class="link-auth" onclick="toggleAuth(true)">Ro'yxatdan o'ting</a></p>
+<div id="splash">
+  <div class="splash-mark">🎓</div>
+  <div class="swm">Edu<b>Panel</b></div>
+  <div class="pbar"><b id="sfill"></b></div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen" hidden>
+  <div class="logo">🎓</div>
+  <h1>EduPanel</h1>
+  <div class="brand-sub">Ta'lim boshqaruv tizimi</div>
+
+  <div class="form-box">
+    <div class="tabs" id="loginTabs">
+      <button class="tab on" data-act="login-tab" data-tab="login">Kirish</button>
+      <button class="tab" data-act="login-tab" data-tab="register">Ro'yxatdan</button>
+      <button class="tab" data-act="login-tab" data-tab="reset">Tiklash</button>
     </div>
-    <div id="regBtns" class="hidden">
-      <button class="btn btn-success" onclick="register()">Ro'yxatdan o'tish</button>
-      <p style="text-align:center; margin-top:14px;">Akkauntingiz bor? <a class="link-auth" onclick="toggleAuth(false)">Kirish</a></p>
-    </div>
-    <div id="passwordResetPanel" class="hidden" style="margin-top:16px;">
-      <div class="form-group">
-        <label class="form-label">Login</label>
-        <input type="text" id="resetLogin" class="form-control" autocomplete="username" placeholder="Login">
+
+    <div id="tgBox" hidden>
+      <div class="tg-info">
+        <div class="tg-av" id="tgAv">?</div>
+        <div style="flex:1;min-width:0">
+          <b id="tgName">Telegram foydalanuvchi</b>
+          <span class="sub" id="tgUser">@username</span>
+        </div>
       </div>
-      <button class="btn btn-primary" id="requestResetCodeBtn" onclick="requestPasswordResetCode()">Telegram'ga kod yuborish</button>
-      <div id="passwordResetVerify" class="hidden" style="margin-top:14px;">
-        <div class="form-group">
-          <label class="form-label">Bot yuborgan 6 xonali kod</label>
-          <input type="text" id="resetCode" class="form-control" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Yangi parol</label>
-          <input type="password" id="resetNewPassword" class="form-control" autocomplete="new-password" placeholder="Kamida 8 belgi">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Yangi parolni takrorlang</label>
-          <input type="password" id="resetConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Yangi parol">
-        </div>
-        <button class="btn btn-success" onclick="completePasswordResetFlow()">Parolni tiklash</button>
-      </div>
-      <p id="passwordResetMessage" role="status" style="font-size:13px;margin-top:12px;"></p>
-      <p style="text-align:center;margin-top:12px;"><a class="link-auth" onclick="hidePasswordReset()">Kirishga qaytish</a></p>
     </div>
-    <p id="forgotPasswordLink" style="text-align:center;margin-top:14px;"><a class="link-auth" onclick="showPasswordReset()">Parolni unutdingizmi?</a></p>
+
+    <div id="loginForm">
+      <label class="lb">Login</label>
+      <input id="inLogin" placeholder="Loginingizni kiriting" autocomplete="username">
+      <label class="lb">Parol</label>
+      <input id="inPass" type="password" placeholder="Parolingizni kiriting" autocomplete="current-password">
+      <div style="margin-top:16px">
+        <button class="btn primary" data-act="do-login">Kirish</button>
+      </div>
+      <div class="links">
+        <a data-act="login-tab" data-tab="register">Ro'yxatdan o'tish</a>
+        <a data-act="login-tab" data-tab="reset">Parolni unutdingizmi?</a>
+      </div>
+    </div>
+
+    <div id="registerForm" hidden>
+      <label class="lb">Login (yangi)</label>
+      <input id="regLogin" placeholder="Login tanlang" autocomplete="username">
+      <label class="lb">Parol</label>
+      <input id="regPass" type="password" placeholder="Parol" autocomplete="new-password">
+      <div style="margin-top:16px">
+        <button class="btn primary" data-act="do-register">Ro'yxatdan o'tish</button>
+      </div>
+      <div class="links">
+        <a data-act="login-tab" data-tab="login">Kirishga qaytish</a>
+      </div>
+    </div>
+
+    <div id="resetForm" hidden>
+      <div class="hint" style="margin-top:0;margin-bottom:12px">
+        Telegram bot orqali tasdiqlash kodi yuboriladi. Kod 10 daqiqa amal qiladi.
+      </div>
+      <label class="lb">Login</label>
+      <input id="resLogin" placeholder="Loginingizni kiriting">
+      <div style="margin-top:14px">
+        <button class="btn gold" data-act="req-reset">Kod so'rash</button>
+      </div>
+      <div id="resetStep2" hidden style="margin-top:16px">
+        <label class="lb">Tasdiqlash kodi</label>
+        <input id="resCode" placeholder="6 xonali kod" maxlength="6" inputmode="numeric">
+        <label class="lb">Yangi parol (kamida 8 belgi)</label>
+        <input id="resNewPass" type="password" placeholder="Yangi parol" autocomplete="new-password">
+        <div style="margin-top:14px">
+          <button class="btn primary" data-act="do-reset">Parolni yangilash</button>
+        </div>
+      </div>
+      <div class="links">
+        <a data-act="login-tab" data-tab="login">Kirishga qaytish</a>
+      </div>
+    </div>
+
+    <div id="loginMsg"></div>
   </div>
 </div>
 
-<!-- ADMIN PANEL -->
-<div id="adminPanel">
-  <button class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSidebar()" title="Panelni ochish/yopish">&#9776;</button>
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<!-- APP -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <div class="mark">🎓</div>
+      <span class="wm">Edu<b>Panel</b></span>
+    </div>
+    <div class="avatar" id="av" data-act="tab" data-id="profil">?</div>
+  </header>
 
-  <div class="sidebar" id="sidebar">
-    <div class="sidebar-logo">
-      <div>&#127891; EduPanel<span>v2.0 - Admin</span></div>
-      <div style="display:flex; gap:6px;">
-        <button class="sidebar-refresh" onclick="refreshCurrentSection()" title="Yangilash">&#128260;</button>
-        <button class="sidebar-close-btn" onclick="toggleSidebar()" title="Yopish">&#10005;</button>
+  <main id="main">
+    <section id="scr-home">
+      <div class="hero">
+        <span class="eyebrow">Xush kelibsiz</span>
+        <h2 id="heroName">Salom!</h2>
+        <p id="heroSub">Bugungi darslaringizni ko'ring</p>
       </div>
-    </div>
-    <div class="sidebar-scroll">
-      <div class="nav-item hidden" id="superAdminNavWrap">
-        <div class="nav-link super-admin-link" onclick="showSection('superadmin')" id="nav-superadmin"><span>&#128081;</span> Admin paneli</div>
-      </div>
-      <div class="nav-item" id="navWrap-dars"><div class="nav-link active" onclick="showSection('dars')" id="nav-dars"><span>&#128197;</span> Dars jadvali</div></div>
-      <div class="nav-item" id="navWrap-fayllar"><div class="nav-link" onclick="showSection('fayllar')" id="nav-fayllar"><span>&#128193;</span> Fayllar</div></div>
-      <div class="nav-item" id="navWrap-testlar"><div class="nav-link" onclick="showSection('testlar')" id="nav-testlar"><span>&#128221;</span> Testlar</div></div>
-      <div class="nav-item" id="navWrap-natijalar"><div class="nav-link" onclick="showSection('natijalar')" id="nav-natijalar"><span>&#128202;</span> Natijalar</div></div>
-      <div class="nav-item" id="navWrap-davomat"><div class="nav-link" onclick="showSection('davomat')" id="nav-davomat"><span>&#128203;</span> Davomat</div></div>
-      <div class="nav-item" id="navWrap-hujjat"><div class="nav-link" onclick="showSection('hujjat')" id="nav-hujjat"><span>&#128196;</span> Hujjat (Word)</div></div>
-      <div class="nav-item" id="navWrap-profil"><div class="nav-link" onclick="showSection('profil')" id="nav-profil"><span>&#128100;</span> Profil</div></div>
-    </div>
-    <div class="sidebar-footer">
-      <div style="color:rgba(255,255,255,0.6); text-align:center; margin-bottom:10px; font-size:0.85rem;">
-        Salom, <strong id="currentAdminName2" style="color:white"></strong>
-        <span id="superBadgeSidebar" class="hidden" style="display:inline-block; background:#f9a825; color:white; padding:2px 8px; border-radius:10px; font-size:10px; margin-left:4px;">&#128081;</span>
-      </div>
-      <button class="btn-logout" onclick="logout()">&#128682; Chiqish</button>
-    </div>
-  </div>
+      <div class="sec"><h3>Bo'limlar</h3></div>
+      <div class="menu-grid" id="menuGrid"></div>
+      <div class="sec" style="margin-top:18px"><h3>Bugungi darslar</h3></div>
+      <div id="scheduleList"></div>
+    </section>
 
-  <div class="mobile-header">
-    <div class="header-logo">&#127891; EduPanel</div>
-    <div class="user-info">
-      <span id="mobileAdminName"></span>
-      <span id="superBadgeMobile" class="hidden" style="background:#f9a825; color:white; padding:2px 8px; border-radius:10px; font-size:10px;">&#128081;</span>
-      <button class="refresh-btn" onclick="refreshCurrentSection()" title="Yangilash">&#128260;</button>
-      <button class="logout-btn" onclick="logout()">Chiqish</button>
-    </div>
-  </div>
+    <section id="scr-dars" hidden>
+      <div class="sec"><h3>Dars jadvali</h3></div>
+      <div id="lessonsList"></div>
+    </section>
 
-  <div id="bannerContainer" class="banner-container hidden">
-    <div class="banner-text" id="bannerText"></div>
-    <button class="banner-close" onclick="closeBanner()">&#10005;</button>
-  </div>
-
-  <div class="main-content" id="mainContent">
-
-    <div id="section-superadmin" class="section">
-      <div class="page-header">
-        <div class="page-title">&#128081; Admin paneli</div>
-        <button class="btn-primary-sm" onclick="openAddAdminModal()">+ Yangi admin</button>
-      </div>
-      <div id="superAdminContent"><div class="loading"><div class="spinner"></div>Yuklanmoqda...</div></div>
-    </div>
-
-    <div id="section-dars" class="section active">
-      <div class="page-header"><div class="page-title">&#128197; Dars jadvali</div></div>
-      <div id="scheduleContent"><div class="loading"><div class="spinner"></div>Yuklanmoqda...</div></div>
-    </div>
-
-    <div id="section-fayllar" class="section">
-      <div class="page-header"><div class="page-title">&#128193; Fayllar</div></div>
+    <section id="scr-fayllar" hidden>
       <div class="card">
-        <div class="card-title">Yangi fayl yuklash</div>
-        <div class="form-group">
-          <label class="form-label">Fan nomi</label>
-          <input type="text" id="fileSubject" class="form-input" placeholder="Masalan: Matematika">
+        <h3>Yangi fayl yuklash</h3>
+        <label class="lb">Fan nomi</label>
+        <input id="fSubject" placeholder="Masalan: Matematika">
+        <label class="lb">Fayl tanlash</label>
+        <input id="fFile" type="file">
+        <div style="margin-top:14px">
+          <button class="btn primary" data-act="upload-file">Yuklash</button>
         </div>
-        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
-          <div class="upload-icon">&#128193;</div>
-          <div style="font-weight:600;">Faylni tanlash uchun bosing</div>
-          <input type="file" id="fileInput" hidden onchange="handleFileSelect(this)">
-        </div>
-        <div id="selectedFileName" style="margin-top:10px; font-size:0.9rem; color:var(--primary);"></div>
-        <button class="btn-primary-sm" id="uploadBtn" style="margin-top:12px; display:none;" onclick="uploadSelectedFile()">Yuklash</button>
+        <div class="hint">Fayl nomi avtomatik "Fan-login" ko'rinishida saqlanadi.</div>
       </div>
+      <div class="sec"><h3>Mening fayllarim</h3></div>
+      <div id="filesList"></div>
+    </section>
+
+    <section id="scr-testlar" hidden>
+      <div class="sec"><h3>Mening testlarim</h3></div>
+      <div id="testsList"></div>
+    </section>
+
+    <section id="scr-natijalar" hidden>
+      <div class="sec"><h3>O'quvchilar natijalari</h3></div>
       <div class="card">
-        <div class="card-title">Mening fayllarim</div>
-        <div id="filesList"><div class="loading"><div class="spinner"></div>Yuklanmoqda...</div></div>
+        <label class="lb">Guruh</label>
+        <select id="selGroup" data-act="change-group"><option value="">Tanlang</option></select>
+        <label class="lb">Fan</label>
+        <select id="selSubject" data-act="change-subject"><option value="">Tanlang</option></select>
       </div>
-    </div>
+      <div id="resultsList"></div>
+    </section>
 
-    <div id="section-testlar" class="section">
-      <div class="page-header">
-        <div class="page-title">&#128221; Testlar</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-secondary-sm" onclick="openImportTestModal()">&#128229; Fayldan</button>
-          <button class="btn-primary-sm" onclick="openNewTestModal()">+ Yangi test</button>
-        </div>
-      </div>
-      <div id="testsList"><div class="loading"><div class="spinner"></div>Yuklanmoqda...</div></div>
-    </div>
-
-    <div id="section-natijalar" class="section">
-      <div class="page-header"><div class="page-title">&#128202; Natijalar</div></div>
+    <section id="scr-davomat" hidden>
+      <div class="sec"><h3>Davomat</h3></div>
       <div class="card">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">Guruh</label>
-            <select id="resultGroup" class="form-select" onchange="loadResultSubjects()">
-              <option value="">Guruhni tanlang</option>
-            </select>
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">Fan</label>
-            <select id="resultSubject" class="form-select" onchange="loadResults()">
-              <option value="">Fan tanlang</option>
-            </select>
-          </div>
-        </div>
+        <label class="lb">Guruh</label>
+        <select id="attGroup" data-act="change-att-group"><option value="">Tanlang</option></select>
       </div>
-      <div id="resultsContent"></div>
-    </div>
+      <div id="attendanceList"></div>
+    </section>
 
-    <div id="section-davomat" class="section">
-      <div class="page-header"><div class="page-title">&#128203; Davomat</div></div>
+    <section id="scr-profil" hidden>
+      <div class="sec"><h3>Profil</h3></div>
+      <div id="profileBox"></div>
+    </section>
+
+    <section id="scr-super" hidden>
+      <div class="sec"><h3>Super Admin panel</h3></div>
+      <div id="superStats"></div>
       <div class="card">
-        <div class="form-group">
-          <label class="form-label">Guruhni tanlang</label>
-          <select id="attendanceGroup" class="form-select" onchange="loadAttendance()">
-            <option value="">Guruhni tanlang</option>
-          </select>
+        <h3>Yangi admin qo'shish</h3>
+        <label class="lb">Login</label>
+        <input id="saLogin" placeholder="Login">
+        <label class="lb">Parol</label>
+        <input id="saPass" type="password" placeholder="Parol">
+        <label class="lb">To'liq ism (ixtiyoriy)</label>
+        <input id="saName" placeholder="F.I.O.">
+        <div style="margin-top:14px">
+          <button class="btn primary" data-act="super-add">Admin qo'shish</button>
         </div>
       </div>
-      <div id="attendanceContent"></div>
-    </div>
+      <div class="sec"><h3>Adminlar</h3></div>
+      <div id="adminsList"></div>
+    </section>
+  </main>
 
-    <div id="section-hujjat" class="section">
-      <div class="word-layout">
-        <div class="word-sidebar" id="wordSidebar">
-          <div class="word-sidebar-header">
-            <span class="title">&#128193; Saqlangan hujjatlar</span>
-            <button id="docsRefreshBtn" onclick="loadSavedDocs()" title="Yangilash">&#128260;</button>
-          </div>
-          <button class="new-doc-btn" onclick="newWordDoc()">&#10133; Yangi hujjat</button>
-          <div id="savedDocsList" class="saved-docs-list">
-            <div class="empty-state">Yuklanmoqda...</div>
-          </div>
-        </div>
-        <div class="word-editor-wrap">
-          <iframe id="wordIframe" title="Word Editor"></iframe>
-          <button class="docs-toggle-btn active" id="docsToggleBtn" onclick="toggleDocsSidebar()" title="Panel">&#9776;</button>
-          <div id="wordLoading" class="word-loading">
-            <div class="spinner"></div>
-            <p>Word muharriri yuklanmoqda...</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="section-profil" class="section">
-      <div class="page-header"><div class="page-title">&#128100; Profil</div></div>
-      <div class="card">
-        <div class="form-group">
-          <label class="form-label">Login</label>
-          <input type="text" id="profileLoginInput" class="form-input" readonly>
-        </div>
-        <div class="form-group">
-          <label class="form-label">To'liq ism</label>
-          <input type="text" id="profileFullName" class="form-input" placeholder="Ismingizni kiriting">
-        </div>
-        <button class="btn-primary-sm" onclick="saveProfile()">Saqlash</button>
-      </div>
-      <div class="card">
-        <div class="card-title">Telegram</div>
-        <p style="font-size:13px;color:var(--muted);margin:8px 0 14px;">
-          Ilovani Telegram botdagi tugma orqali oching — @username va ID avtomatik saqlanadi. Parol tiklash kodi shu akkauntga yuboriladi.
-        </p>
-        <p id="telegramLinkStatus" role="status" style="font-size:13px;margin-bottom:12px;">Telegram holati tekshirilmoqda...</p>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-primary-sm hidden" id="tgAutoLinkBtn" onclick="linkTelegramFromWebApp(false)">Telegram akkauntimni ulash</button>
-          <button class="btn-primary-sm" onclick="startTelegramLink()">Bot orqali ulash (havola)</button>
-          <button class="btn-secondary-sm" onclick="refreshTelegramLinkStatus()">Holatni yangilash</button>
-        </div>
-        <a id="telegramLinkUrl" class="btn-primary-sm hidden" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;margin-top:10px;">Botda tasdiqlash</a>
-      </div>
-      <div class="card">
-        <div class="card-title">Parolni o'zgartirish</div>
-        <div class="form-group"><label class="form-label">Hozirgi parol</label><input type="password" id="oldPassInput" class="form-input"></div>
-        <div class="form-group"><label class="form-label">Yangi parol</label><input type="password" id="newPassInput" class="form-input"></div>
-        <div class="form-group"><label class="form-label">Yangi parol (takror)</label><input type="password" id="confirmPassInput" class="form-input"></div>
-        <button class="btn-primary-sm" onclick="changeMyPassword()">Parolni o'zgartirish</button>
-      </div>
-    </div>
-
-  </div>
-
-  <div class="bottom-nav">
-    <button class="nav-item-bottom super-admin-bottom hidden" id="mobile-nav-superadmin" onclick="showSection('superadmin')"><span class="icon">&#128081;</span><span>Admin</span></button>
-    <button class="nav-item-bottom active" id="mobile-nav-dars" onclick="showSection('dars')"><span class="icon">&#128197;</span><span>Dars</span></button>
-    <button class="nav-item-bottom" id="mobile-nav-fayllar" onclick="showSection('fayllar')"><span class="icon">&#128193;</span><span>Fayllar</span></button>
-    <button class="nav-item-bottom" id="mobile-nav-testlar" onclick="showSection('testlar')"><span class="icon">&#128221;</span><span>Test</span></button>
-    <button class="nav-item-bottom" id="mobile-nav-natijalar" onclick="showSection('natijalar')"><span class="icon">&#128202;</span><span>Natija</span></button>
-    <button class="nav-item-bottom" id="mobile-nav-davomat" onclick="showSection('davomat')"><span class="icon">&#128203;</span><span>Davomat</span></button>
-    <button class="nav-item-bottom" id="mobile-nav-hujjat" onclick="showSection('hujjat')"><span class="icon">&#128196;</span><span>Hujjat</span></button>
-    <button class="nav-item-bottom" id="mobile-nav-profil" onclick="showSection('profil')"><span class="icon">&#128100;</span><span>Profil</span></button>
-  </div>
+  <nav class="nav" id="bottomNav">
+    <button class="nav-btn on" data-act="tab" data-id="home"><i data-ic="home" data-s="22"></i><span>Asosiy</span></button>
+    <button class="nav-btn" data-act="tab" data-id="dars"><i data-ic="calendar" data-s="22"></i><span>Dars</span></button>
+    <button class="nav-btn" data-act="tab" data-id="testlar"><i data-ic="quiz" data-s="22"></i><span>Testlar</span></button>
+    <button class="nav-btn" data-act="tab" data-id="profil"><i data-ic="user" data-s="22"></i><span>Profil</span></button>
+  </nav>
 </div>
 
-<!-- FILENAME MODAL -->
-<div id="filenameModal" class="modal-overlay hidden filename-modal" onclick="if(event.target===this) closeFilenameModal()">
-  <div class="modal-card">
-    <button class="modal-close" onclick="closeFilenameModal()">&#10005;</button>
-    <h4>&#128190; Hujjatni saqlash</h4>
-    <input type="text" id="filenameInput" placeholder="Fayl nomini kiriting" autocomplete="off">
-    <div class="btn-row">
-      <button class="btn-cancel" onclick="closeFilenameModal()">Bekor qilish</button>
-      <button class="btn-ok" onclick="confirmFilenameModal()">Saqlash</button>
-    </div>
+<div id="detailScreen" class="screen" hidden>
+  <div class="bar">
+    <button class="iconbtn" data-act="close-detail"><i data-ic="back" data-s="20"></i></button>
+    <span id="detailTitle">Batafsil</span>
+    <span class="sp"></span>
   </div>
+  <div id="detailBody" class="dwrap"></div>
 </div>
 
-<!-- ADD ADMIN MODAL -->
-<div id="addAdminModal" class="modal-overlay hidden" onclick="if(event.target===this) closeAddAdminModal()">
-  <div class="modal-card">
-    <button class="modal-close" onclick="closeAddAdminModal()">&#10005;</button>
-    <h4 style="margin-bottom:16px;">&#128081; Yangi admin qo'shish</h4>
-    <div class="form-group"><label class="form-label">Login</label><input type="text" id="newAdminLogin" class="form-input"></div>
-    <div class="form-group"><label class="form-label">Parol</label><input type="text" id="newAdminPass" class="form-input"></div>
-    <div class="form-group"><label class="form-label">To'liq ism</label><input type="text" id="newAdminFullName" class="form-input"></div>
-    <button class="btn-primary-sm" style="width:100%;" onclick="addNewAdmin()">Qo'shish</button>
-  </div>
-</div>
-
-<!-- NEW TEST MODAL -->
-<div id="newTestModal" class="modal-overlay hidden" onclick="if(event.target===this) closeNewTestModal()">
-  <div class="modal-card" style="max-width:720px;">
-    <button class="modal-close" onclick="closeNewTestModal()">&#10005;</button>
-    <h4 style="margin-bottom:16px;">&#128221; Yangi test yaratish</h4>
-    <div class="form-group">
-      <label class="form-label">Test nomi</label>
-      <input type="text" id="newTestTitle" class="form-input" placeholder="Masalan: Matematika 1-chorak">
-    </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <div class="card-title" style="margin-bottom:0;">Savollar</div>
-      <button class="btn-secondary-sm" onclick="addQuestionField()">+ Savol qo'shish</button>
-    </div>
-    <div id="questionsContainer"></div>
-    <div style="display:flex; gap:10px; margin-top:16px;">
-      <button class="btn-secondary-sm" style="flex:1;" onclick="closeNewTestModal()">Bekor qilish</button>
-      <button class="btn-primary-sm" style="flex:1;" onclick="saveNewTest()">Testni saqlash</button>
-    </div>
-  </div>
-</div>
-
-<!-- IMPORT TEST MODAL -->
-<div id="importTestModal" class="modal-overlay hidden" onclick="if(event.target===this) closeImportTestModal()">
-  <div class="modal-card">
-    <button class="modal-close" onclick="closeImportTestModal()">&#10005;</button>
-    <h4 style="margin-bottom:16px;">&#128229; Fayldan test yuklash</h4>
-    <div class="form-group">
-      <label class="form-label">Test nomi</label>
-      <input type="text" id="importTestTitle" class="form-input" placeholder="Masalan: Fizika test">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Matn fayl (.txt)</label>
-      <input type="file" id="importTestFile" class="form-input" accept=".txt">
-    </div>
-    <div style="background:#f8f9ff; padding:12px; border-radius:10px; font-size:0.8rem; color:#666; line-height:1.6;">
-      <b>Format:</b><br>
-      1. Savol matni<br>
-      A) variant<br>
-      B) variant<br>
-      C) variant<br>
-      D) variant<br>
-      Javob: A
-    </div>
-    <div style="display:flex; gap:10px; margin-top:16px;">
-      <button class="btn-secondary-sm" style="flex:1;" onclick="closeImportTestModal()">Bekor qilish</button>
-      <button class="btn-primary-sm" style="flex:1;" onclick="importTestFromFile()">Yuklash</button>
-    </div>
-  </div>
-</div>
-
-<!-- VIEW TEST MODAL -->
-<div id="viewTestModal" class="modal-overlay hidden" onclick="if(event.target===this) closeViewTestModal()">
-  <div class="modal-card" style="max-width:720px;">
-    <button class="modal-close" onclick="closeViewTestModal()">&#10005;</button>
-    <h4 id="viewTestTitle" style="margin-bottom:16px;"></h4>
-    <div id="viewTestContent"></div>
-  </div>
-</div>
+<div id="toast" class="toast" hidden></div>
 
 <script>
-// ================================================================
-// Apps Script RPC transport
-// ================================================================
-var API_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxIHG9UQG8vIQ64mlpoPkbPoS81k-cNgvK9vDHocz-gBMrib5bNWucqlo2c2CP15FXunQ/exec?teacherApi=1';
+  // ══════════════════════════════════════════════════════════════
+  //  SOZLAMALAR
+  // ══════════════════════════════════════════════════════════════
+  var API_URL = 'https://script.google.com/macros/s/AKfycbxUTbJUGnkPDu-XLDq-kzL51RWazKDH81aXxgl3addSQjTF1S0BWHUjwtXvW7w72KUKkg/exec';
 
-(function installTeacherApiBridge() {
-  var sequence = 0;
-  var sessionToken = null;
+  var TG = (window.Telegram && window.Telegram.WebApp) || null;
+  if (TG) {
+    try { TG.ready(); TG.expand(); } catch (e) {}
+    try { TG.setHeaderColor('#0a0e1a'); TG.setBackgroundColor('#0a0e1a'); } catch (e) {}
+  }
 
-  function makeRunner(success, failure, userObject) {
-    return new Proxy({}, {
-      get: function(_t, property) {
-        if (property === 'withSuccessHandler') return function(h) { return makeRunner(h, failure, userObject); };
-        if (property === 'withFailureHandler') return function(h) { return makeRunner(success, h, userObject); };
-        if (property === 'withUserObject') return function(v) { return makeRunner(success, failure, v); };
-        if (typeof property !== 'string') return undefined;
+  var INIT = (TG && TG.initData) || '';
+  var TG_USER = (TG && TG.initDataUnsafe && TG.initDataUnsafe.user) || null;
 
-        return function() {
-          var args = Array.prototype.slice.call(arguments);
-          var requestId = 'teacher_' + (++sequence) + '_' + Date.now();
-          var frameName = 'teacher_api_' + requestId;
-
-          var frame = document.createElement('iframe');
-          frame.name = frameName;
-          frame.style.display = 'none';
-          frame.setAttribute('aria-hidden', 'true');
-
-          var form = document.createElement('form');
-          form.method = 'POST';
-          form.action = API_ENDPOINT;
-          form.target = frameName;
-          form.style.display = 'none';
-
-          var field = document.createElement('input');
-          field.type = 'hidden';
-          field.name = 'request';
-          field.value = JSON.stringify({ requestId: requestId, method: property, args: args, sessionToken: sessionToken });
-          form.appendChild(field);
-
-          function cleanup() {
-            window.removeEventListener('message', onMessage);
-            clearTimeout(timer);
-            frame.remove();
-            form.remove();
-          }
-
-          var timer = setTimeout(function() {
-            cleanup();
-            if (failure) failure({ message: 'Server bilan aloqa vaqti tugadi.' }, userObject);
-          }, 45000);
-
-          function onMessage(event) {
-            if (!/^https:\/\/([a-z0-9-]+\.)*(script\.google\.com|googleusercontent\.com)$/i.test(event.origin)) return;
-            if (!event.data || event.data.requestId !== requestId) return;
-            cleanup();
-            if (event.data.ok) {
-              var result = event.data.result;
-              if (property === 'checkLogin' && result && result.success) sessionToken = result.sessionToken;
-              if (success) success(result, userObject);
-            } else if (failure) {
-              failure({ message: event.data.error || 'Server xatosi.' }, userObject);
-            }
-          }
-
-          window.addEventListener('message', onMessage);
-          document.body.appendChild(frame);
-          document.body.appendChild(form);
-          form.submit();
-        };
-      }
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
 
-  window.google = window.google || {};
-  window.google.script = window.google.script || {};
-  window.google.script.run = makeRunner(null, null, null);
-})();
+  var S = {
+    login: '',
+    fullName: '',
+    isSuperAdmin: false,
+    allowedSections: [],
+    blockedSections: [],
+    tab: 'home',
+    tgUsername: '',
+    tgFirstName: '',
+    tgChatId: '',
+    tgLinked: false,
+    cache: {}
+  };
 
-// ================================================================
-// TELEGRAM WEBAPP
-// ================================================================
-var tgWebApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-var tgInitData = '';
-if (tgWebApp) {
-  try { tgWebApp.ready(); tgWebApp.expand(); } catch (e) {}
-  tgInitData = tgWebApp.initData || '';
-}
-
-// ================================================================
-// GLOBAL
-// ================================================================
-var currentAdmin = "";
-window.currentAdmin = "";
-var isSuperAdmin = false;
-window.isSuperAdmin = false;
-var blockedSections = [];
-window.blockedSections = [];
-var allowedSections = [];
-window.allowedSections = [];
-var sectionLoaded = { superadmin:false, dars:false, fayllar:false, testlar:false, natijalar:false, davomat:false, profil:false, hujjat:false };
-var selectedFile = null;
-var questionCount = 0;
-
-// ================================================================
-// SIDEBAR
-// ================================================================
-function toggleSidebar() {
-  var sidebar = document.getElementById('sidebar');
-  var mainContent = document.getElementById('mainContent');
-  var menuBtn = document.getElementById('menuToggleBtn');
-  var overlay = document.getElementById('sidebarOverlay');
-  if (!sidebar) return;
-  var isMobile = window.innerWidth < 1024;
-  var isCollapsed = sidebar.classList.contains('collapsed');
-  if (isCollapsed) {
-    sidebar.classList.remove('collapsed');
-    mainContent.classList.remove('full-width');
-    menuBtn.classList.add('with-sidebar');
-    if (isMobile) overlay.classList.add('active');
-  } else {
-    sidebar.classList.add('collapsed');
-    mainContent.classList.add('full-width');
-    menuBtn.classList.remove('with-sidebar');
-    overlay.classList.remove('active');
-  }
-}
-window.toggleSidebar = toggleSidebar;
-
-function initSidebarState() {
-  var sidebar = document.getElementById('sidebar');
-  var mainContent = document.getElementById('mainContent');
-  var menuBtn = document.getElementById('menuToggleBtn');
-  if (window.innerWidth < 1024) {
-    sidebar.classList.add('collapsed');
-    mainContent.classList.add('full-width');
-    menuBtn.classList.remove('with-sidebar');
-  } else {
-    sidebar.classList.remove('collapsed');
-    mainContent.classList.remove('full-width');
-    menuBtn.classList.add('with-sidebar');
-  }
-}
-
-window.addEventListener('resize', function() {
-  if (window.innerWidth < 1024) {
-    var overlay = document.getElementById('sidebarOverlay');
-    if (overlay) overlay.classList.remove('active');
-  }
-});
-
-// ================================================================
-// AUTH
-// ================================================================
-function toggleAuth(isReg) {
-  document.getElementById('authTitle').innerText = isReg ? "Ro'yxatdan o'tish" : "Kirish";
-  document.getElementById('loginBtns').classList.toggle('hidden', isReg);
-  document.getElementById('regBtns').classList.toggle('hidden', !isReg);
-  document.getElementById('passwordResetPanel').classList.add('hidden');
-  document.getElementById('forgotPasswordLink').classList.toggle('hidden', isReg);
-}
-
-function showPasswordReset() {
-  document.getElementById('loginBtns').classList.add('hidden');
-  document.getElementById('regBtns').classList.add('hidden');
-  document.getElementById('forgotPasswordLink').classList.add('hidden');
-  document.getElementById('passwordResetPanel').classList.remove('hidden');
-  document.getElementById('passwordResetVerify').classList.add('hidden');
-  document.getElementById('passwordResetMessage').textContent = '';
-  document.getElementById('resetLogin').value = document.getElementById('user').value.trim();
-}
-
-function hidePasswordReset() {
-  document.getElementById('passwordResetPanel').classList.add('hidden');
-  toggleAuth(false);
-}
-
-function requestPasswordResetCode() {
-  var loginName = document.getElementById('resetLogin').value.trim();
-  var button = document.getElementById('requestResetCodeBtn');
-  var message = document.getElementById('passwordResetMessage');
-  if (!loginName) { message.textContent = 'Loginni kiriting.'; return; }
-  button.disabled = true;
-  message.textContent = 'So‘rov yuborilmoqda...';
-  google.script.run
-    .withSuccessHandler(function(res) {
-      button.disabled = false;
-      if (res && res.success === false) { message.textContent = res.message; return; }
-      document.getElementById('passwordResetVerify').classList.remove('hidden');
-      message.textContent = (res && res.message) || 'Kod yuborildi.';
-    })
-    .withFailureHandler(function(err) {
-      button.disabled = false;
-      message.textContent = 'So‘rov bajarilmadi: ' + ((err && err.message) || '');
-    })
-    .beginPasswordReset(loginName);
-}
-
-function completePasswordResetFlow() {
-  var loginName = document.getElementById('resetLogin').value.trim();
-  var code = document.getElementById('resetCode').value.trim();
-  var newPassword = document.getElementById('resetNewPassword').value;
-  var confirmPassword = document.getElementById('resetConfirmPassword').value;
-  var message = document.getElementById('passwordResetMessage');
-  if (!code || !newPassword || !confirmPassword) { message.textContent = 'Barcha maydonlarni to‘ldiring.'; return; }
-  if (newPassword.length < 8) { message.textContent = 'Yangi parol kamida 8 belgidan iborat bo‘lsin.'; return; }
-  if (newPassword !== confirmPassword) { message.textContent = 'Yangi parollar mos emas.'; return; }
-  google.script.run
-    .withSuccessHandler(function(res) {
-      message.textContent = (res && res.message) || 'Parolni tiklash yakunlandi.';
-      if (res && res.success) {
-        document.getElementById('user').value = loginName;
-        document.getElementById('pass').value = '';
-      }
-    })
-    .withFailureHandler(function(err) { message.textContent = 'Xato: ' + ((err && err.message) || ''); })
-    .completePasswordReset(loginName, code, newPassword);
-}
-
-function register() {
-  var u = document.getElementById('user').value.trim();
-  var p = document.getElementById('pass').value.trim();
-  if (!u || !p) return alert("Login va parolni to'ldiring!");
-  google.script.run
-    .withSuccessHandler(function(res) { alert(res); toggleAuth(false); })
-    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
-    .registerUser(u, p);
-}
-
-function login() {
-  var u = document.getElementById('user').value.trim();
-  var p = document.getElementById('pass').value.trim();
-  if (!u || !p) return alert("Login va parolni to'ldiring!");
-
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (!res || !res.success) { alert("Login yoki parol xato!"); return; }
-      currentAdmin = u;
-      window.currentAdmin = u;
-      isSuperAdmin = !!res.isSuperAdmin;
-      window.isSuperAdmin = isSuperAdmin;
-
-      document.getElementById('authSection').style.display = 'none';
-      document.getElementById('adminPanel').style.display = 'block';
-      document.getElementById('currentAdminName2').innerText = u;
-      document.getElementById('mobileAdminName').innerText = u;
-      document.getElementById('profileLoginInput').value = u;
-
-      if (isSuperAdmin) {
-        document.getElementById('superBadgeSidebar').classList.remove('hidden');
-        document.getElementById('superBadgeMobile').classList.remove('hidden');
-      }
-
-      initSidebarState();
-      loadBanner();
-      loadAllowedSections(function() {
-        setTimeout(function() { autoLoadAllSections(); }, 300);
+  async function api(fn, args) {
+    try {
+      var r = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ fn: fn, args: args || [] })
       });
-      linkTelegramFromWebApp(true);
-    })
-    .withFailureHandler(function(err) {
-      alert("Kirib bo'lmadi: " + ((err && err.message) || "server javob bermadi."));
-    })
-    .checkLogin(u, p);
-}
-
-function logout() {
-  if (confirm("Tizimdan chiqmoqchimisiz?")) location.reload();
-}
-
-// ================================================================
-// SECTIONS
-// ================================================================
-var ALL_SECTION_KEYS = ['dars', 'fayllar', 'testlar', 'natijalar', 'davomat', 'hujjat', 'profil'];
-
-function loadAllowedSections(callback) {
-  if (isSuperAdmin) {
-    allowedSections = ['superadmin'].concat(ALL_SECTION_KEYS);
-    blockedSections = [];
-    applySectionVisibility();
-    if (callback) callback();
-    return;
+      var j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'Server xatosi');
+      return j.data;
+    } catch (e) {
+      throw new Error(e.message || 'Internet yoki server bilan aloqa yo\'q');
+    }
   }
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (res && res.success) {
-        allowedSections = res.sections || [];
-        blockedSections = res.blocked || [];
-      } else {
-        allowedSections = ALL_SECTION_KEYS.slice();
-        blockedSections = [];
+
+  function toast(msg, isErr) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (isErr ? ' err' : '');
+    t.hidden = false;
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.hidden = true; }, 3200);
+  }
+
+  function showLoginMsg(html, isErr) {
+    var box = $('loginMsg');
+    if (!html) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="' + (isErr ? 'err-box' : 'ok-box') + '">' + esc(html) + '</div>';
+  }
+
+  function setBusy(btn, v) {
+    if (!btn) return;
+    btn.disabled = v;
+    if (v) { btn._orig = btn.textContent; btn.textContent = 'Yuklanmoqda…'; }
+    else if (btn._orig) { btn.textContent = btn._orig; }
+  }
+
+  // ============================================================
+  //  IKONKALAR
+  // ============================================================
+  var I = {
+    home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    quiz: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',
+    back: '<path d="M15 18l-6-6 6-6"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>',
+    upload: '<path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+    dl: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/>',
+    check: '<path d="M20 6L9 17l-5-5"/>'
+  };
+  function ic(p, s) {
+    s = s || 20;
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+           'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+  }
+
+  // ============================================================
+  //  LOGIN
+  // ============================================================
+  function showLoginTab(tab) {
+    ['login', 'register', 'reset'].forEach(function (t) {
+      var f = t === 'login' ? 'loginForm' : (t === 'register' ? 'registerForm' : 'resetForm');
+      $(f).hidden = t !== tab;
+    });
+    document.querySelectorAll('#loginTabs .tab').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === tab);
+    });
+    showLoginMsg('');
+  }
+
+  function showTGInfo() {
+    if (!TG_USER) return;
+    $('tgBox').hidden = false;
+    var name = ((TG_USER.first_name || '') + ' ' + (TG_USER.last_name || '')).trim() || 'Telegram foydalanuvchi';
+    $('tgName').textContent = name;
+    $('tgUser').textContent = TG_USER.username ? '@' + TG_USER.username : ('ID: ' + TG_USER.id);
+    $('tgAv').textContent = (name.charAt(0) || '?').toUpperCase();
+    S.tgUsername = TG_USER.username ? '@' + TG_USER.username : '';
+    S.tgFirstName = name;
+    S.tgChatId = String(TG_USER.id || '');
+  }
+
+  async function doLogin() {
+    var login = $('inLogin').value.trim();
+    var pass = $('inPass').value;
+    if (!login || !pass) { showLoginMsg('Login va parolni kiriting', true); return; }
+    var btn = document.querySelector('[data-act="do-login"]');
+    setBusy(btn, true);
+    showLoginMsg('');
+    try {
+      var r = await api('checkLogin', [login, pass]);
+      if (!r || !r.success) {
+        showLoginMsg('Login yoki parol noto\'g\'ri', true);
+        return;
       }
-      applySectionVisibility();
-      if (callback) callback();
-    })
-    .withFailureHandler(function() {
-      allowedSections = ALL_SECTION_KEYS.slice();
-      blockedSections = [];
-      applySectionVisibility();
-      if (callback) callback();
-    })
-    .getAllowedSections(currentAdmin);
-}
-
-function applySectionVisibility() {
-  if (isSuperAdmin) {
-    document.getElementById('superAdminNavWrap').classList.remove('hidden');
-    var mSup = document.getElementById('mobile-nav-superadmin');
-    if (mSup) mSup.classList.remove('hidden');
-  } else {
-    document.getElementById('superAdminNavWrap').classList.add('hidden');
-    var mSup2 = document.getElementById('mobile-nav-superadmin');
-    if (mSup2) mSup2.classList.add('hidden');
-  }
-
-  ALL_SECTION_KEYS.forEach(function(sec) {
-    var isBlocked = blockedSections.indexOf(sec) > -1;
-    var navWrap = document.getElementById('navWrap-' + sec);
-    var mNav = document.getElementById('mobile-nav-' + sec);
-    if (navWrap) navWrap.classList.toggle('hidden', isBlocked);
-    if (mNav) mNav.classList.toggle('hidden', isBlocked);
-  });
-
-  var currentActive = document.querySelector('.section.active');
-  if (currentActive) {
-    var activeId = currentActive.id.replace('section-', '');
-    var isActiveBlocked = (activeId !== 'superadmin' && activeId !== 'hujjat' && blockedSections.indexOf(activeId) > -1);
-    var isSuperNotAdmin = (activeId === 'superadmin' && !isSuperAdmin);
-    if (isActiveBlocked || isSuperNotAdmin) {
-      var firstVisible = null;
-      if (isSuperAdmin) firstVisible = 'superadmin';
-      else {
-        for (var i = 0; i < ALL_SECTION_KEYS.length; i++) {
-          if (blockedSections.indexOf(ALL_SECTION_KEYS[i]) === -1) { firstVisible = ALL_SECTION_KEYS[i]; break; }
+      S.login = r.login;
+      S.isSuperAdmin = !!r.isSuperAdmin;
+      // Telegram'ni login bilan bog'lash
+      if (INIT) {
+        try {
+          var link = await api('linkTelegramFromWebApp', [{ initData: INIT, login: login }]);
+          if (link && link.success) {
+            S.tgLinked = true;
+            S.tgUsername = link.username || S.tgUsername;
+            S.tgFirstName = link.firstName || S.tgFirstName;
+            S.tgChatId = link.chatId || S.tgChatId;
+          }
+        } catch (e) { /* ixtiyoriy */ }
+      }
+      // Bo'limlar
+      try {
+        var sec = await api('getAllowedSections', [login]);
+        if (sec && sec.success) {
+          S.allowedSections = sec.sections || [];
+          S.blockedSections = sec.blocked || [];
         }
-      }
-      if (firstVisible) setTimeout(function() { showSection(firstVisible); }, 100);
-    }
-  }
-}
-
-function autoLoadAllSections() {
-  ALL_SECTION_KEYS.forEach(function(sec) {
-    if (blockedSections.indexOf(sec) > -1) return;
-    loadSectionIfNeeded(sec);
-  });
-  if (isSuperAdmin) loadSectionIfNeeded('superadmin');
-}
-
-function loadSectionIfNeeded(sec) {
-  if (sectionLoaded[sec]) return;
-  sectionLoaded[sec] = true;
-  if (sec === 'dars') loadSchedule();
-  else if (sec === 'fayllar') loadFiles();
-  else if (sec === 'testlar') loadTestsList();
-  else if (sec === 'natijalar') loadGroupsList();
-  else if (sec === 'davomat') loadAttendanceGroups();
-  else if (sec === 'profil') loadProfile();
-  else if (sec === 'superadmin') loadSuperAdmin();
-}
-
-// ================================================================
-// BANNER
-// ================================================================
-function loadBanner() {
-  google.script.run
-    .withSuccessHandler(function(msg) {
-      var c = document.getElementById('bannerContainer');
-      var t = document.getElementById('bannerText');
-      if (msg && msg.trim()) {
-        t.innerText = msg + "   •   " + msg + "   •   " + msg;
-        c.classList.remove('hidden');
-      } else c.classList.add('hidden');
-    })
-    .getSystemMessage();
-}
-function closeBanner() { document.getElementById('bannerContainer').classList.add('hidden'); }
-
-// ================================================================
-// SHOW SECTION
-// ================================================================
-function showSection(section) {
-  if (section !== 'superadmin' && section !== 'hujjat' && blockedSections.indexOf(section) > -1) {
-    alert("❌ Bu bo'lim sizga bloklangan!"); return;
-  }
-  if (section === 'superadmin' && !isSuperAdmin) {
-    alert("❌ Bu bo'lim faqat bosh admin uchun!"); return;
-  }
-
-  document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
-  var secEl = document.getElementById('section-' + section);
-  if (secEl) secEl.classList.add('active');
-
-  document.querySelectorAll('.nav-link').forEach(function(l) { l.classList.remove('active'); });
-  var nav = document.getElementById('nav-' + section);
-  if (nav) nav.classList.add('active');
-
-  document.querySelectorAll('.nav-item-bottom').forEach(function(b) { b.classList.remove('active'); });
-  var mNav = document.getElementById('mobile-nav-' + section);
-  if (mNav) mNav.classList.add('active');
-
-  if (window.innerWidth < 1024) {
-    var sidebar = document.getElementById('sidebar');
-    var overlay = document.getElementById('sidebarOverlay');
-    var mainContent = document.getElementById('mainContent');
-    var menuBtn = document.getElementById('menuToggleBtn');
-    if (!sidebar.classList.contains('collapsed')) {
-      sidebar.classList.add('collapsed');
-      mainContent.classList.add('full-width');
-      menuBtn.classList.remove('with-sidebar');
-      if (overlay) overlay.classList.remove('active');
+      } catch (e) { S.allowedSections = ['dars', 'fayllar', 'testlar', 'natijalar', 'davomat', 'profil']; }
+      // To'liq ism
+      try {
+        var nm = await api('getProfileName', [login]);
+        S.fullName = nm || '';
+      } catch (e) {}
+      enterApp();
+    } catch (e) {
+      showLoginMsg(e.message, true);
+    } finally {
+      setBusy(btn, false);
     }
   }
 
-  if (section === 'hujjat') loadHujjatSection();
-  else loadSectionIfNeeded(section);
-}
-
-// ================================================================
-// REFRESH / TOAST
-// ================================================================
-function showToast(message, type) {
-  var old = document.querySelector('.toast-notification');
-  if (old) old.remove();
-  var toast = document.createElement('div');
-  toast.className = 'toast-notification' + (type ? ' ' + type : '');
-  toast.innerText = message;
-  document.body.appendChild(toast);
-  setTimeout(function() {
-    if (toast.parentNode) {
-      toast.style.opacity = '0';
-      toast.style.transition = 'opacity 0.3s';
-      setTimeout(function() { toast.remove(); }, 300);
+  async function doRegister() {
+    var login = $('regLogin').value.trim();
+    var pass = $('regPass').value;
+    if (!login || !pass) { showLoginMsg('Login va parolni kiriting', true); return; }
+    if (pass.length < 4) { showLoginMsg('Parol kamida 4 belgi bo\'lsin', true); return; }
+    var btn = document.querySelector('[data-act="do-register"]');
+    setBusy(btn, true);
+    try {
+      var msg = await api('registerUser', [login, pass]);
+      showLoginMsg(msg || 'Ro\'yxatdan o\'tdingiz!', false);
+      $('regLogin').value = '';
+      $('regPass').value = '';
+      setTimeout(function () { showLoginTab('login'); $('inLogin').value = login; }, 1200);
+    } catch (e) {
+      showLoginMsg(e.message, true);
+    } finally {
+      setBusy(btn, false);
     }
-  }, 2400);
-}
-
-function getCurrentSection() {
-  var activeEl = document.querySelector('.section.active');
-  return activeEl ? activeEl.id.replace('section-', '') : null;
-}
-
-function refreshCurrentSection() {
-  var section = getCurrentSection();
-  if (!section) { showToast("Bo'lim topilmadi", 'error'); return; }
-  document.querySelectorAll('.refresh-btn, .sidebar-refresh').forEach(function(btn) {
-    btn.classList.add('spinning');
-    setTimeout(function() { btn.classList.remove('spinning'); }, 800);
-  });
-  sectionLoaded[section] = false;
-  if (section === 'hujjat') loadSavedDocs();
-  else loadSectionIfNeeded(section);
-  showToast("Yangilanmoqda...");
-}
-
-document.addEventListener('keydown', function(e) {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'r') { e.preventDefault(); refreshCurrentSection(); }
-  if (e.key === 'F5') { e.preventDefault(); refreshCurrentSection(); }
-  if ((e.ctrlKey || e.metaKey) && e.key === 'b') { e.preventDefault(); toggleSidebar(); }
-});
-
-// ================================================================
-// HELPERS
-// ================================================================
-function escapeHtml(s) {
-  if (s === null || s === undefined) return '';
-  return String(s).replace(/[&<>"']/g, function(m) {
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
-  });
-}
-
-function escapeJs(s) {
-  return String(s === null || s === undefined ? '' : s)
-    .replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
-}
-
-// ================================================================
-// DARS JADVALI
-// ================================================================
-function loadSchedule() {
-  var el = document.getElementById('scheduleContent');
-  el.innerHTML = '<div class="loading"><div class="spinner"></div>Yuklanmoqda...</div>';
-  google.script.run
-    .withSuccessHandler(function(lessons) {
-      if (!lessons || lessons.length === 0) {
-        el.innerHTML = '<div class="empty"><div class="empty-icon">&#128197;</div><div>Dars jadvali bo\'sh</div></div>';
-        return;
-      }
-      var byDay = {};
-      lessons.forEach(function(l) {
-        var day = l.day || 'Boshqa';
-        if (!byDay[day]) byDay[day] = [];
-        byDay[day].push(l);
-      });
-      var html = '';
-      Object.keys(byDay).forEach(function(day) {
-        html += '<div class="schedule-day"><div class="schedule-day-title">' + escapeHtml(day) + '</div>';
-        byDay[day].forEach(function(l) {
-          html += '<div class="lesson-item">' +
-            '<div class="lesson-time">' + escapeHtml(l.time) + '</div>' +
-            '<div class="lesson-info">' +
-              '<div class="lesson-subject">' + escapeHtml(l.subject) + '</div>' +
-              '<div class="lesson-group">Guruh: ' + escapeHtml(l.group) + '</div>' +
-            '</div></div>';
-        });
-        html += '</div>';
-      });
-      el.innerHTML = html;
-    })
-    .withFailureHandler(function(err) {
-      el.innerHTML = '<div class="empty"><div style="color:var(--danger)">Xato: ' + escapeHtml(err.message) + '</div></div>';
-    })
-    .getScheduleLessons(currentAdmin);
-}
-
-// ================================================================
-// FAYLLAR
-// ================================================================
-function handleFileSelect(input) {
-  var file = input.files[0];
-  if (!file) return;
-  selectedFile = file;
-  document.getElementById('selectedFileName').innerText = 'Tanlangan: ' + file.name;
-  document.getElementById('uploadBtn').style.display = 'inline-block';
-}
-
-function uploadSelectedFile() {
-  if (!selectedFile) return alert("Faylni tanlang!");
-  var subject = document.getElementById('fileSubject').value.trim();
-  if (!subject) return alert("Fan nomini kiriting!");
-  var btn = document.getElementById('uploadBtn');
-  btn.disabled = true;
-  btn.innerText = 'Yuklanmoqda...';
-  var file = selectedFile;
-  var reader = new FileReader();
-  reader.onload = function(e) {
-    var base64 = e.target.result.split(',')[1];
-    google.script.run
-      .withSuccessHandler(function(res) {
-        btn.disabled = false;
-        btn.innerText = 'Yuklash';
-        alert(res);
-        selectedFile = null;
-        document.getElementById('fileInput').value = '';
-        document.getElementById('selectedFileName').innerText = '';
-        document.getElementById('uploadBtn').style.display = 'none';
-        document.getElementById('fileSubject').value = '';
-        loadFiles();
-      })
-      .withFailureHandler(function(err) {
-        btn.disabled = false;
-        btn.innerText = 'Yuklash';
-        alert("Xato: " + err.message);
-      })
-      .uploadFile({
-        subject: subject,
-        adminName: currentAdmin,
-        mimeType: file.type || 'application/octet-stream',
-        data: base64
-      });
-  };
-  reader.readAsDataURL(file);
-}
-
-function loadFiles() {
-  var el = document.getElementById('filesList');
-  el.innerHTML = '<div class="loading"><div class="spinner"></div>Yuklanmoqda...</div>';
-  google.script.run
-    .withSuccessHandler(function(files) {
-      if (!files || files.length === 0) {
-        el.innerHTML = '<div class="empty"><div class="empty-icon">&#128193;</div><div>Fayllar yo\'q</div></div>';
-        return;
-      }
-      var html = '';
-      files.forEach(function(f) {
-        html += '<div class="list-item">' +
-          '<div style="font-size:1.5rem;">&#128196;</div>' +
-          '<div class="list-item-info">' +
-            '<div class="list-item-title">' + escapeHtml(f.fileName) + '</div>' +
-            '<div class="list-item-sub">Fan: ' + escapeHtml(f.subject) + '</div>' +
-          '</div>' +
-          '<div class="list-item-actions">' +
-            '<button class="btn-icon" onclick="window.open(\'https://drive.google.com/file/d/' + escapeJs(f.fileId) + '/view\',\'_blank\')">Ochish</button>' +
-            '<button class="btn-icon danger" onclick="deleteMyFile(\'' + escapeJs(f.fileId) + '\')">O\'chirish</button>' +
-          '</div></div>';
-      });
-      el.innerHTML = html;
-    })
-    .withFailureHandler(function(err) {
-      el.innerHTML = '<div class="empty"><div style="color:var(--danger)">Xato: ' + escapeHtml(err.message) + '</div></div>';
-    })
-    .getMyFiles(currentAdmin);
-}
-
-function deleteMyFile(fileId) {
-  if (!confirm("Faylni o'chirishni tasdiqlaysizmi?")) return;
-  google.script.run
-    .withSuccessHandler(function(res) { alert(res); loadFiles(); })
-    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
-    .deleteFile(fileId, currentAdmin);
-}
-
-// ================================================================
-// TESTLAR
-// ================================================================
-function loadTestsList() {
-  var el = document.getElementById('testsList');
-  el.innerHTML = '<div class="loading"><div class="spinner"></div>Yuklanmoqda...</div>';
-  google.script.run
-    .withSuccessHandler(function(tests) {
-      if (!tests || tests.length === 0) {
-        el.innerHTML = '<div class="empty"><div class="empty-icon">&#128221;</div><div>Testlar yo\'q</div><div style="margin-top:8px; font-size:0.85rem;">Yangi test yarating yoki fayldan yuklang</div></div>';
-        return;
-      }
-      var html = '';
-      tests.forEach(function(t) {
-        var tEsc = escapeJs(t.title);
-        html += '<div class="list-item">' +
-          '<div style="font-size:1.5rem;">&#128221;</div>' +
-          '<div class="list-item-info">' +
-            '<div class="list-item-title">' + escapeHtml(t.title) + '</div>' +
-            '<div class="list-item-sub">' + t.count + ' ta savol</div>' +
-          '</div>' +
-          '<div class="list-item-actions">' +
-            '<button class="btn-icon" onclick="viewTest(\'' + tEsc + '\')">&#128065; Ko\'rish</button>' +
-            '<button class="btn-icon danger" onclick="deleteMyTest(\'' + escapeJs(t.sheetName) + '\',\'' + tEsc + '\')">&#128465; O\'chirish</button>' +
-          '</div></div>';
-      });
-      el.innerHTML = html;
-    })
-    .withFailureHandler(function(err) {
-      el.innerHTML = '<div class="empty"><div style="color:var(--danger)">Xato: ' + escapeHtml(err.message) + '</div></div>';
-    })
-    .getMyTests(currentAdmin);
-}
-
-function openNewTestModal() {
-  document.getElementById('newTestModal').classList.remove('hidden');
-  document.getElementById('newTestTitle').value = '';
-  document.getElementById('questionsContainer').innerHTML = '';
-  questionCount = 0;
-  addQuestionField();
-}
-
-function closeNewTestModal() {
-  document.getElementById('newTestModal').classList.add('hidden');
-}
-
-function addQuestionField() {
-  questionCount++;
-  var container = document.getElementById('questionsContainer');
-  var div = document.createElement('div');
-  div.className = 'question-item';
-  div.dataset.qid = questionCount;
-  var html = '<button class="q-remove" onclick="removeQuestion(this)">&#10005;</button>';
-  html += '<div class="form-group"><label class="form-label">Savol ' + questionCount + '</label>';
-  html += '<input type="text" class="form-input q-text" placeholder="Savol matni..."></div>';
-  html += '<div class="option-row">';
-  ['A','B','C','D'].forEach(function(letter, idx) {
-    html += '<div class="option-input">';
-    html += '<input type="radio" name="correct_' + questionCount + '" value="' + (idx + 1) + '" ' + (idx === 0 ? 'checked' : '') + '>';
-    html += '<label>' + letter + ')</label>';
-    html += '<input type="text" class="q-opt" data-letter="' + letter.toLowerCase() + '" placeholder="' + letter + ' varianti">';
-    html += '</div>';
-  });
-  html += '</div>';
-  div.innerHTML = html;
-  container.appendChild(div);
-}
-
-function removeQuestion(btn) {
-  btn.parentElement.remove();
-}
-
-function saveNewTest() {
-  var title = document.getElementById('newTestTitle').value.trim();
-  if (!title) return alert("Test nomini kiriting!");
-  var questionEls = document.querySelectorAll('#questionsContainer .question-item');
-  if (questionEls.length === 0) return alert("Kamida bitta savol qo'shing!");
-  var questions = [];
-  var hasError = false;
-  questionEls.forEach(function(qEl) {
-    var qText = qEl.querySelector('.q-text').value.trim();
-    if (!qText) { hasError = true; return; }
-    var opts = {};
-    qEl.querySelectorAll('.q-opt').forEach(function(inp) { opts[inp.dataset.letter] = inp.value.trim(); });
-    var correctRadio = qEl.querySelector('input[type=radio]:checked');
-    questions.push({
-      question: qText,
-      a: opts.a || '-', b: opts.b || '-', c: opts.c || '-', d: opts.d || '-',
-      correct: correctRadio ? parseInt(correctRadio.value, 10) : 1
-    });
-  });
-  if (hasError) return alert("Barcha savollarni to'ldiring!");
-  google.script.run
-    .withSuccessHandler(function(res) {
-      alert(res);
-      closeNewTestModal();
-      loadTestsList();
-    })
-    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
-    .saveTest({ adminName: currentAdmin, title: title, questions: questions });
-}
-
-function viewTest(title) {
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (!res || !res.success) { alert("Test topilmadi"); return; }
-      document.getElementById('viewTestTitle').innerText = '📝 ' + res.title;
-      var html = '';
-      res.questions.forEach(function(q, i) {
-        html += '<div class="question-item">';
-        html += '<div class="question-text">' + (i + 1) + '. ' + escapeHtml(q.question) + '</div>';
-        html += '<div class="option-row">';
-        ['a','b','c','d'].forEach(function(letter, idx) {
-          var isCorrect = (String(q.correct) === String(idx + 1));
-          html += '<div class="option-input" style="padding:6px 10px; background:' + (isCorrect ? '#d4f5e3' : '#f8f9ff') + '; border-radius:6px;">';
-          html += '<strong style="color:' + (isCorrect ? '#0d8043' : '#666') + ';">' + String.fromCharCode(65 + idx) + ')</strong> ';
-          html += '<span style="font-size:0.85rem;">' + escapeHtml(q[letter] || '-') + '</span>';
-          if (isCorrect) html += '<span class="correct-badge">✓</span>';
-          html += '</div>';
-        });
-        html += '</div></div>';
-      });
-      document.getElementById('viewTestContent').innerHTML = html;
-      document.getElementById('viewTestModal').classList.remove('hidden');
-    })
-    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
-    .getTestData(currentAdmin, title);
-}
-
-function closeViewTestModal() {
-  document.getElementById('viewTestModal').classList.add('hidden');
-}
-
-function deleteMyTest(sheetName, title) {
-  if (!confirm("Testni o'chirishni tasdiqlaysizmi?")) return;
-  google.script.run
-    .withSuccessHandler(function(res) { alert(res); loadTestsList(); })
-    .deleteTest(sheetName, title);
-}
-
-// ================================================================
-// IMPORT TEST
-// ================================================================
-function openImportTestModal() {
-  document.getElementById('importTestModal').classList.remove('hidden');
-  document.getElementById('importTestTitle').value = '';
-  document.getElementById('importTestFile').value = '';
-}
-
-function closeImportTestModal() {
-  document.getElementById('importTestModal').classList.add('hidden');
-}
-
-function importTestFromFile() {
-  var title = document.getElementById('importTestTitle').value.trim();
-  if (!title) return alert("Test nomini kiriting!");
-  var fileInput = document.getElementById('importTestFile');
-  if (!fileInput.files.length) return alert("Faylni tanlang!");
-  var reader = new FileReader();
-  reader.onload = function(e) {
-    google.script.run
-      .withSuccessHandler(function(res) {
-        if (!res || !res.success) { alert((res && res.message) || "Xato"); return; }
-        google.script.run
-          .withSuccessHandler(function(saveRes) {
-            alert(saveRes);
-            closeImportTestModal();
-            loadTestsList();
-          })
-          .withFailureHandler(function(err) { alert("Xato: " + err.message); })
-          .saveTest({ adminName: currentAdmin, title: title, questions: res.questions });
-      })
-      .withFailureHandler(function(err) { alert("Xato: " + err.message); })
-      .extractQuestionsFromFile({ data: e.target.result });
-  };
-  reader.readAsText(fileInput.files[0]);
-}
-
-// ================================================================
-// NATIJALAR
-// ================================================================
-function loadGroupsList() {
-  google.script.run
-    .withSuccessHandler(function(groups) {
-      var html = '<option value="">Guruhni tanlang</option>';
-      (groups || []).forEach(function(g) {
-        html += '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
-      });
-      document.getElementById('resultGroup').innerHTML = html;
-    })
-    .getGroups(currentAdmin);
-}
-
-function loadResultSubjects() {
-  var group = document.getElementById('resultGroup').value;
-  var sel = document.getElementById('resultSubject');
-  document.getElementById('resultsContent').innerHTML = '';
-  if (!group) {
-    sel.innerHTML = '<option value="">Fan tanlang</option>';
-    return;
   }
-  google.script.run
-    .withSuccessHandler(function(subjects) {
-      var html = '<option value="">Fan tanlang</option>';
-      (subjects || []).forEach(function(s) {
-        html += '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>';
-      });
-      sel.innerHTML = html;
-    })
-    .getGroupSubjects(currentAdmin, group);
-}
 
-function loadResults() {
-  var group = document.getElementById('resultGroup').value;
-  var subject = document.getElementById('resultSubject').value;
-  if (!group || !subject) return;
-  var el = document.getElementById('resultsContent');
-  el.innerHTML = '<div class="loading"><div class="spinner"></div>Yuklanmoqda...</div>';
-  google.script.run
-    .withSuccessHandler(function(results) {
-      if (!results || results.length === 0) {
-        el.innerHTML = '<div class="empty"><div class="empty-icon">&#128202;</div><div>Natijalar yo\'q</div></div>';
-        return;
-      }
-      var html = '<div class="card"><div class="card-title">Natijalar - ' + escapeHtml(group) + ' / ' + escapeHtml(subject) + '</div>';
-      html += '<div class="table-wrap"><table class="data-table">';
-      html += '<thead><tr><th>#</th><th>O\'quvchi</th><th>To\'g\'ri</th><th>Noto\'g\'ri</th><th>Baho</th><th>Holat</th><th>Amal</th></tr></thead><tbody>';
-      results.forEach(function(r, i) {
-        var nameEsc = escapeJs(r.name);
-        var statusBadge = r.status ? '<span class="badge badge-primary">' + escapeHtml(r.status) + '</span>' : '-';
-        html += '<tr>' +
-          '<td>' + (i + 1) + '</td>' +
-          '<td>' + escapeHtml(r.name) + '</td>' +
-          '<td>' + r.correct + '</td>' +
-          '<td>' + r.wrong + '</td>' +
-          '<td><strong>' + r.grade + '</strong></td>' +
-          '<td>' + statusBadge + '</td>' +
-          '<td style="white-space:nowrap;">' +
-            '<button class="btn-icon" onclick="changeStudentStatus(\'' + nameEsc + '\',\'' + escapeJs(group) + '\',\'' + escapeJs(subject) + '\')">&#9998;</button> ' +
-            '<button class="btn-icon danger" onclick="deleteResult(\'' + nameEsc + '\',\'' + escapeJs(group) + '\',\'' + escapeJs(subject) + '\')">&#128465;</button>' +
-          '</td></tr>';
-      });
-      html += '</tbody></table></div></div>';
-      el.innerHTML = html;
-    })
-    .withFailureHandler(function(err) {
-      el.innerHTML = '<div class="empty"><div style="color:var(--danger)">Xato: ' + escapeHtml(err.message) + '</div></div>';
-    })
-    .getGroupSubjectResults(currentAdmin, group, subject);
-}
-
-function changeStudentStatus(studentName, group, subject) {
-  var newStatus = prompt("Yangi holatni kiriting (masalan: O'qidi, Baholandi, O'tdi):", "");
-  if (newStatus === null) return;
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (res && res.success) { showToast("Holat yangilandi", 'success'); loadResults(); }
-      else showToast((res && res.message) || "Xato", 'error');
-    })
-    .withFailureHandler(function(err) { showToast("Xato: " + err.message, 'error'); })
-    .updateStudentStatus(currentAdmin, studentName, group, subject, newStatus);
-}
-
-function deleteResult(studentName, group, subject) {
-  if (!confirm(studentName + " ning natijasini o'chirishni tasdiqlaysizmi?")) return;
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (res && res.success) { showToast("Natija o'chirildi", 'success'); loadResults(); }
-      else showToast((res && res.message) || "Xato", 'error');
-    })
-    .withFailureHandler(function(err) { showToast("Xato: " + err.message, 'error'); })
-    .deleteSingleResult(currentAdmin, studentName, group, subject);
-}
-
-// ================================================================
-// DAVOMAT
-// ================================================================
-function loadAttendanceGroups() {
-  google.script.run
-    .withSuccessHandler(function(groups) {
-      var html = '<option value="">Guruhni tanlang</option>';
-      (groups || []).forEach(function(g) {
-        html += '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
-      });
-      document.getElementById('attendanceGroup').innerHTML = html;
-    })
-    .getGroupsFromStudents(currentAdmin);
-}
-
-function loadAttendance() {
-  var group = document.getElementById('attendanceGroup').value;
-  var el = document.getElementById('attendanceContent');
-  if (!group) { el.innerHTML = ''; return; }
-  el.innerHTML = '<div class="loading"><div class="spinner"></div>Yuklanmoqda...</div>';
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (!res || !res.success || !res.students || res.students.length === 0) {
-        el.innerHTML = '<div class="empty"><div class="empty-icon">&#128203;</div><div>O\'quvchilar yo\'q</div></div>';
-        return;
-      }
-      var html = '<div class="card"><div class="card-title">' + escapeHtml(res.group) + ' - ' + escapeHtml(res.sana) + '</div>';
-      res.students.forEach(function(s) {
-        var fullEsc = escapeJs(s.fullName);
-        var groupEsc = escapeJs(res.group);
-        html += '<div class="student-item">' +
-          '<div class="student-name">' + escapeHtml(s.fullName) + '</div>' +
-          '<div class="attendance-btns">' +
-            '<button class="att-btn present' + (s.holat === 'Bor' ? ' active' : '') + '" onclick="markAttendance(\'' + groupEsc + '\',\'' + fullEsc + '\',\'Bor\')">Bor</button>' +
-            '<button class="att-btn late' + (s.holat === 'Kech' ? ' active' : '') + '" onclick="markAttendance(\'' + groupEsc + '\',\'' + fullEsc + '\',\'Kech\')">Kech</button>' +
-            '<button class="att-btn absent' + (s.holat === 'Yoq' ? ' active' : '') + '" onclick="markAttendance(\'' + groupEsc + '\',\'' + fullEsc + '\',\'Yoq\')">Yoq</button>' +
-          '</div></div>';
-      });
-      html += '</div>';
-      el.innerHTML = html;
-    })
-    .withFailureHandler(function(err) {
-      el.innerHTML = '<div class="empty"><div style="color:var(--danger)">Xato: ' + escapeHtml(err.message) + '</div></div>';
-    })
-    .getAttendanceData(currentAdmin, group);
-}
-
-function markAttendance(group, fullName, status) {
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (res && res.success) { showToast(res.message, 'success'); loadAttendance(); }
-      else showToast((res && res.message) || "Xato", 'error');
-    })
-    .withFailureHandler(function(err) { showToast("Xato: " + err.message, 'error'); })
-    .saveAttendanceToSheet(currentAdmin, group, fullName, status);
-}
-
-// ================================================================
-// PROFIL
-// ================================================================
-function loadProfile() {
-  google.script.run
-    .withSuccessHandler(function(name) {
-      document.getElementById('profileFullName').value = name || '';
-    })
-    .getProfileName(currentAdmin);
-  refreshTelegramLinkStatus();
-}
-
-function startTelegramLink() {
-  var status = document.getElementById('telegramLinkStatus');
-  var link = document.getElementById('telegramLinkUrl');
-  status.textContent = 'Bog‘lash havolasi tayyorlanmoqda...';
-  link.style.display = 'none';
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (!res || !res.success || !res.url) {
-        status.textContent = (res && res.message) || 'Telegram havolasini yaratib bo‘lmadi.';
-        return;
-      }
-      link.href = res.url;
-      link.style.display = 'inline-flex';
-      status.textContent = 'Havola 10 daqiqa amal qiladi. Botda /start bilan tasdiqlang.';
-    })
-    .withFailureHandler(function(err) {
-      status.textContent = 'Telegram bilan aloqa bo‘lmadi: ' + err.message;
-    })
-    .createTelegramLink(currentAdmin);
-}
-
-function linkTelegramFromWebApp(silent) {
-  if (!tgInitData || !currentAdmin || isSuperAdmin) {
-    if (!silent && !tgInitData) showToast("Bu tugma faqat Telegram botidan ochilganda ishlaydi", 'error');
-    return;
-  }
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (res && res.success) showToast((res.message || 'Telegram ulandi'), 'success');
-      else if (!silent) showToast((res && res.message) || 'Telegram ulanmadi', 'error');
-      refreshTelegramLinkStatus();
-    })
-    .withFailureHandler(function(err) {
-      if (!silent) showToast('Telegram ulanmadi: ' + err.message, 'error');
-    })
-    .saveTelegramFromWebApp(currentAdmin, tgInitData);
-}
-
-function refreshTelegramLinkStatus() {
-  if (!currentAdmin) return;
-  var status = document.getElementById('telegramLinkStatus');
-  var autoBtn = document.getElementById('tgAutoLinkBtn');
-  if (autoBtn) autoBtn.classList.toggle('hidden', !tgInitData || isSuperAdmin);
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (!res || !res.success) { status.textContent = 'Telegram holatini aniqlab bo‘lmadi.'; return; }
-      if (res.linked) {
-        status.textContent = 'Ulangan: ' + (res.username || 'Telegram akkaunti') + ' (ID: ' + (res.chatId || '-') + ')';
+  async function reqReset() {
+    var login = $('resLogin').value.trim();
+    if (!login) { showLoginMsg('Loginni kiriting', true); return; }
+    var btn = document.querySelector('[data-act="req-reset"]');
+    setBusy(btn, true);
+    try {
+      var r = await api('beginPasswordReset', [login]);
+      if (r.success) {
+        showLoginMsg(r.message || 'Kod yuborildi', false);
+        $('resetStep2').hidden = false;
       } else {
-        status.textContent = 'Telegram hali ulanmagan.';
+        showLoginMsg(r.message || 'Xatolik', true);
       }
-    })
-    .withFailureHandler(function() {
-      status.textContent = 'Telegram ulanish holatini tekshirib bo‘lmadi.';
-    })
-    .getTelegramLinkStatus(currentAdmin);
-}
+    } catch (e) {
+      showLoginMsg(e.message, true);
+    } finally {
+      setBusy(btn, false);
+    }
+  }
 
-function saveProfile() {
-  var name = document.getElementById('profileFullName').value.trim();
-  google.script.run
-    .withSuccessHandler(function(res) { alert(res.message); })
-    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
-    .saveProfileName(currentAdmin, name);
-}
-
-function changeMyPassword() {
-  var oldP = document.getElementById('oldPassInput').value.trim();
-  var newP = document.getElementById('newPassInput').value.trim();
-  var conP = document.getElementById('confirmPassInput').value.trim();
-  if (!oldP || !newP || !conP) return alert("Barcha maydonlarni to'ldiring!");
-  if (newP !== conP) return alert("Yangi parollar mos emas!");
-  if (oldP === newP) return alert("Yangi parol eskisidan farqli bo'lishi kerak!");
-  google.script.run
-    .withSuccessHandler(function(res) {
-      alert(res.message);
-      if (res.success) {
-        document.getElementById('oldPassInput').value = '';
-        document.getElementById('newPassInput').value = '';
-        document.getElementById('confirmPassInput').value = '';
+  async function doReset() {
+    var login = $('resLogin').value.trim();
+    var code = $('resCode').value.trim();
+    var np = $('resNewPass').value;
+    if (!code || !np) { showLoginMsg('Kod va yangi parolni kiriting', true); return; }
+    var btn = document.querySelector('[data-act="do-reset"]');
+    setBusy(btn, true);
+    try {
+      var r = await api('completePasswordReset', [login, code, np]);
+      if (r.success) {
+        showLoginMsg(r.message || 'Parol yangilandi!', false);
+        setTimeout(function () { showLoginTab('login'); $('inLogin').value = login; }, 1500);
+      } else {
+        showLoginMsg(r.message || 'Xatolik', true);
       }
-    })
-    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
-    .changePassword(currentAdmin, oldP, newP);
-}
+    } catch (e) {
+      showLoginMsg(e.message, true);
+    } finally {
+      setBusy(btn, false);
+    }
+  }
 
-// ================================================================
-// SUPER ADMIN
-// ================================================================
-function loadSuperAdmin() {
-  var el = document.getElementById('superAdminContent');
-  el.innerHTML = '<div class="loading"><div class="spinner"></div>Yuklanmoqda...</div>';
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (!res || !res.success) {
-        el.innerHTML = '<div class="empty"><div style="color:var(--danger)">Xato yuklashda</div></div>';
+  // ============================================================
+  //  APP'ga kirish
+  // ============================================================
+  function enterApp() {
+    $('loginScreen').hidden = true;
+    $('app').hidden = false;
+    renderHome();
+    renderProfile();
+    go('home');
+  }
+
+  function logout() {
+    S.login = '';
+    S.fullName = '';
+    S.isSuperAdmin = false;
+    S.allowedSections = [];
+    S.blockedSections = [];
+    $('app').hidden = true;
+    $('loginScreen').hidden = false;
+    $('inPass').value = '';
+    showLoginTab('login');
+  }
+
+  // ============================================================
+  //  Menu / navigatsiya
+  // ============================================================
+  var MENU = [
+    { id: 'dars',      title: 'Dars jadvali',   sub: 'Darslaringiz',        icon: '📅', sec: 'dars' },
+    { id: 'fayllar',   title: 'Fayllar',        sub: 'Darslik yuklash',     icon: '📁', sec: 'fayllar' },
+    { id: 'testlar',   title: 'Testlar',        sub: 'Test yaratish',       icon: '📝', sec: 'testlar' },
+    { id: 'natijalar', title: 'Natijalar',      sub: "O'quvchilar bahosi",  icon: '📊', sec: 'natijalar' },
+    { id: 'davomat',   title: 'Davomat',        sub: "Yo'qlama",            icon: '✅', sec: 'davomat' },
+    { id: 'profil',    title: 'Profil',         sub: 'Sozlamalar',          icon: '👤', sec: 'profil' }
+  ];
+
+  function canAccess(secId) {
+    if (S.isSuperAdmin) return true;
+    if (!S.allowedSections || S.allowedSections.length === 0) return true;
+    return S.allowedSections.indexOf(secId) >= 0;
+  }
+
+  function renderHome() {
+    $('heroName').textContent = S.fullName ? ('Salom, ' + S.fullName + '!') : 'Salom!';
+    $('heroSub').textContent = S.isSuperAdmin ? 'Super admin sifatida kirgansiz' : 'Bugungi darslaringizni ko\'ring';
+
+    var html = '';
+    MENU.forEach(function (m) {
+      if (!canAccess(m.sec)) return;
+      html += '<div class="menu-item" data-act="tab" data-id="' + m.id + '">' +
+        '<div class="mi-ico">' + m.icon + '</div>' +
+        '<b>' + esc(m.title) + '</b>' +
+        '<span>' + esc(m.sub) + '</span>' +
+        '</div>';
+    });
+    if (S.isSuperAdmin) {
+      html += '<div class="menu-item" data-act="tab" data-id="super">' +
+        '<div class="mi-ico" style="background:linear-gradient(135deg,#f5c95a,#c98f1a)">🛡️</div>' +
+        '<b>Super Admin</b><span>Boshqaruv paneli</span></div>';
+    }
+    $('menuGrid').innerHTML = html || '<div class="empty"><b>Bo\'limlar yo\'q</b><span>Admin bilan bog\'laning</span></div>';
+
+    // Dars jadvali
+    loadSchedule();
+  }
+
+  async function loadSchedule() {
+    $('scheduleList').innerHTML = '<p class="sub">Yuklanmoqda…</p>';
+    try {
+      var lessons = await api('getScheduleLessons', [S.login]);
+      if (!lessons || !lessons.length) {
+        $('scheduleList').innerHTML = '<div class="empty"><b>Dars yo\'q</b><span>Bugun darsingiz yo\'q</span></div>';
         return;
       }
-      var html = '<div class="stats-grid">' +
-        '<div class="stat-card"><div class="stat-value">' + res.totalAdmins + '</div><div class="stat-label">Adminlar</div></div>' +
-        '<div class="stat-card"><div class="stat-value">' + res.totalSections + '</div><div class="stat-label">Bo\'limlar</div></div>' +
+      $('scheduleList').innerHTML = lessons.map(function (l) {
+        return '<div class="app-row">' +
+          '<div class="ico sm">📅</div>' +
+          '<div class="ainfo"><b>' + esc(l.subject || 'Dars') + '</b>' +
+          '<span class="sub">' + esc(l.day || '') + ' · ' + esc(l.time || '') + ' · Guruh ' + esc(l.group || '') + '</span></div>' +
+          '</div>';
+      }).join('');
+    } catch (e) {
+      $('scheduleList').innerHTML = '<div class="empty"><b>Xatolik</b><span>' + esc(e.message) + '</span></div>';
+    }
+  }
+
+  function go(tab) {
+    S.tab = tab;
+    ['home', 'dars', 'fayllar', 'testlar', 'natijalar', 'davomat', 'profil', 'super'].forEach(function (t) {
+      var el = $('scr-' + t);
+      if (el) el.hidden = t !== tab;
+    });
+    document.querySelectorAll('.nav-btn').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-id') === tab);
+    });
+    $('main').scrollTop = 0;
+
+    if (tab === 'dars') loadLessons();
+    else if (tab === 'fayllar') loadFiles();
+    else if (tab === 'testlar') loadTests();
+    else if (tab === 'natijalar') loadGroups();
+    else if (tab === 'davomat') loadAttGroups();
+    else if (tab === 'profil') renderProfile();
+    else if (tab === 'super') loadSuperAdmin();
+  }
+
+  // ============================================================
+  //  DARS
+  // ============================================================
+  async function loadLessons() {
+    $('lessonsList').innerHTML = '<p class="sub">Yuklanmoqda…</p>';
+    try {
+      var lessons = await api('getScheduleLessons', [S.login]);
+      if (!lessons || !lessons.length) {
+        $('lessonsList').innerHTML = '<div class="empty"><b>Dars yo\'q</b><span>Dars jadvali bo\'sh</span></div>';
+        return;
+      }
+      $('lessonsList').innerHTML = lessons.map(function (l) {
+        return '<div class="app-row">' +
+          '<div class="ico sm">📅</div>' +
+          '<div class="ainfo"><b>' + esc(l.subject || 'Dars') + '</b>' +
+          '<span class="sub">' + esc(l.day || '') + ' · ' + esc(l.time || '') + ' · Guruh ' + esc(l.group || '') + '</span></div>' +
+          '</div>';
+      }).join('');
+    } catch (e) {
+      $('lessonsList').innerHTML = '<div class="empty"><b>Xatolik</b><span>' + esc(e.message) + '</span></div>';
+    }
+  }
+
+  // ============================================================
+  //  FAYLLAR
+  // ============================================================
+  async function loadFiles() {
+    $('filesList').innerHTML = '<p class="sub">Yuklanmoqda…</p>';
+    try {
+      var files = await api('getMyFiles', [S.login]);
+      if (!files || !files.length) {
+        $('filesList').innerHTML = '<div class="empty"><b>Fayl yo\'q</b><span>Birinchi faylni yuklang</span></div>';
+        return;
+      }
+      $('filesList').innerHTML = files.map(function (f) {
+        return '<div class="app-row">' +
+          '<div class="ico sm">' + ic(I.file, 20) + '</div>' +
+          '<div class="ainfo"><b>' + esc(f.subject || 'Fan') + '</b>' +
+          '<span class="sub">' + esc(f.fileName || '') + '</span></div>' +
+          '<button class="mini" data-act="del-file" data-id="' + esc(f.fileId) + '">' + ic(I.trash, 16) + '</button>' +
+          '</div>';
+      }).join('');
+    } catch (e) {
+      $('filesList').innerHTML = '<div class="empty"><b>Xatolik</b><span>' + esc(e.message) + '</span></div>';
+    }
+  }
+
+  function fileToBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result).split(',')[1]); };
+      r.onerror = function () { reject(new Error('Faylni o\'qib bo\'lmadi')); };
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function uploadFile() {
+    var subj = $('fSubject').value.trim();
+    var input = $('fFile');
+    var f = input.files && input.files[0];
+    if (!subj) { toast('Fan nomini kiriting', true); return; }
+    if (!f) { toast('Fayl tanlang', true); return; }
+    if (f.size > 20 * 1024 * 1024) { toast('Fayl 20 MB dan katta bo\'lmasin', true); return; }
+    var btn = document.querySelector('[data-act="upload-file"]');
+    setBusy(btn, true);
+    try {
+      var b64 = await fileToBase64(f);
+      await api('uploadFile', [{
+        subject: subj,
+        adminName: S.login,
+        mimeType: f.type || 'application/octet-stream',
+        data: b64
+      }]);
+      toast('Fayl yuklandi');
+      $('fSubject').value = '';
+      input.value = '';
+      loadFiles();
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      setBusy(btn, false);
+    }
+  }
+
+  async function delFile(id) {
+    if (!confirm('Faylni o\'chirishni tasdiqlaysizmi?')) return;
+    try {
+      await api('deleteFile', [id]);
+      toast('Fayl o\'chirildi');
+      loadFiles();
+    } catch (e) { toast(e.message, true); }
+  }
+
+  // ============================================================
+  //  TESTLAR
+  // ============================================================
+  async function loadTests() {
+    $('testsList').innerHTML = '<p class="sub">Yuklanmoqda…</p>';
+    try {
+      var tests = await api('getMyTests', [S.login]);
+      if (!tests || !tests.length) {
+        $('testsList').innerHTML = '<div class="empty"><b>Test yo\'q</b><span>Hozircha test yaratmadingiz</span></div>';
+        return;
+      }
+      $('testsList').innerHTML = tests.map(function (t) {
+        return '<div class="app-row" data-act="open-test" data-id="' + esc(t.title) + '">' +
+          '<div class="ico sm">📝</div>' +
+          '<div class="ainfo"><b>' + esc(t.title) + '</b>' +
+          '<span class="sub">' + (t.count || 0) + ' ta savol</span></div>' +
+          '<span class="chev">' + ic(I.chev, 18) + '</span>' +
+          '</div>';
+      }).join('');
+    } catch (e) {
+      $('testsList').innerHTML = '<div class="empty"><b>Xatolik</b><span>' + esc(e.message) + '</span></div>';
+    }
+  }
+
+  async function openTest(title) {
+    openDetail('Test: ' + title);
+    $('detailBody').innerHTML = '<p class="sub">Yuklanmoqda…</p>';
+    try {
+      var d = await api('getTestData', [S.login, title]);
+      if (!d || !d.success) {
+        $('detailBody').innerHTML = '<div class="empty"><b>Test topilmadi</b></div>';
+        return;
+      }
+      $('detailBody').innerHTML = d.questions.map(function (q, i) {
+        var opts = [q.a, q.b, q.c, q.d];
+        var letters = ['A', 'B', 'C', 'D'];
+        return '<div class="question">' +
+          '<b>' + (i + 1) + '. ' + esc(q.question) + '</b>' +
+          opts.map(function (o, j) {
+            var on = (q.correct === (j + 1));
+            return '<div class="opt' + (on ? ' on' : '') + '">' +
+              '<div class="let">' + letters[j] + '</div>' +
+              '<span>' + esc(o) + '</span></div>';
+          }).join('') +
+          '</div>';
+      }).join('');
+    } catch (e) {
+      $('detailBody').innerHTML = '<div class="empty"><b>Xatolik</b><span>' + esc(e.message) + '</span></div>';
+    }
+  }
+
+  // ============================================================
+  //  NATIJALAR
+  // ============================================================
+  async function loadGroups() {
+    try {
+      var groups = await api('getGroups', [S.login]);
+      var sel = $('selGroup');
+      sel.innerHTML = '<option value="">Tanlang</option>' +
+        (groups || []).map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join('');
+    } catch (e) { toast(e.message, true); }
+  }
+
+  async function changeGroup(g) {
+    $('resultsList').innerHTML = '';
+    if (!g) return;
+    try {
+      var subs = await api('getGroupSubjects', [S.login, g]);
+      var sel = $('selSubject');
+      sel.innerHTML = '<option value="">Tanlang</option>' +
+        (subs || []).map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
+    } catch (e) { toast(e.message, true); }
+  }
+
+  async function changeSubject(s) {
+    var g = $('selGroup').value;
+    if (!g || !s) { $('resultsList').innerHTML = ''; return; }
+    $('resultsList').innerHTML = '<p class="sub">Yuklanmoqda…</p>';
+    try {
+      var results = await api('getGroupSubjectResults', [S.login, g, s]);
+      if (!results || !results.length) {
+        $('resultsList').innerHTML = '<div class="empty"><b>Natija yo\'q</b></div>';
+        return;
+      }
+      var rows = results.map(function (r) {
+        return '<tr><td>' + esc(r.name) + '</td><td>' + r.correct + '</td><td>' + r.wrong +
+          '</td><td>' + r.grade + '</td><td>' + esc(r.status || '—') + '</td></tr>';
+      }).join('');
+      $('resultsList').innerHTML = '<div class="tbl-wrap"><table>' +
+        '<thead><tr><th>O\'quvchi</th><th>To\'g\'ri</th><th>Noto\'g\'ri</th><th>Baho</th><th>Holat</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table></div>';
+    } catch (e) {
+      $('resultsList').innerHTML = '<div class="empty"><b>Xatolik</b><span>' + esc(e.message) + '</span></div>';
+    }
+  }
+
+  // ============================================================
+  //  DAVOMAT
+  // ============================================================
+  async function loadAttGroups() {
+    try {
+      var groups = await api('getGroupsFromStudents', [S.login]);
+      var sel = $('attGroup');
+      sel.innerHTML = '<option value="">Tanlang</option>' +
+        (groups || []).map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join('');
+    } catch (e) { toast(e.message, true); }
+  }
+
+  async function changeAttGroup(g) {
+    if (!g) { $('attendanceList').innerHTML = ''; return; }
+    $('attendanceList').innerHTML = '<p class="sub">Yuklanmoqda…</p>';
+    try {
+      var d = await api('getAttendanceData', [S.login, g]);
+      if (!d || !d.success || !d.students.length) {
+        $('attendanceList').innerHTML = '<div class="empty"><b>O\'quvchi yo\'q</b></div>';
+        return;
+      }
+      $('attendanceList').innerHTML = d.students.map(function (st) {
+        var status = st.holat || '';
+        var color = status === 'Keldi' ? 'green' : (status === 'Kelmadi' ? 'terra' : 'prim');
+        return '<div class="app-row">' +
+          '<div class="ico sm">👤</div>' +
+          '<div class="ainfo"><b>' + esc(st.fullName) + '</b>' +
+          '<span class="sub">' + esc(st.kurs || '') + '</span>' +
+          (status ? '<span class="tag ' + color + '">' + esc(status) + '</span>' : '') +
+          '</div>' +
+          '<button class="btn sm green" data-act="att-mark" data-id="' + esc(st.fullName) + '" data-g="' + esc(g) + '" data-s="Keldi">✓</button>' +
+          '<button class="btn sm danger" data-act="att-mark" data-id="' + esc(st.fullName) + '" data-g="' + esc(g) + '" data-s="Kelmadi">✗</button>' +
+          '</div>';
+      }).join('');
+    } catch (e) {
+      $('attendanceList').innerHTML = '<div class="empty"><b>Xatolik</b><span>' + esc(e.message) + '</span></div>';
+    }
+  }
+
+  async function markAtt(name, group, status) {
+    try {
+      await api('saveAttendanceToSheet', [S.login, group, name, status]);
+      toast('Davomat: ' + status);
+      changeAttGroup(group);
+    } catch (e) { toast(e.message, true); }
+  }
+
+  // ============================================================
+  //  PROFIL
+  // ============================================================
+  function renderProfile() {
+    var tgStatus = S.tgChatId
+      ? '<span class="tag green">✓ Ulangan</span>'
+      : '<span class="tag terra">Ulanmagan</span>';
+    var html = '<div class="card">' +
+      '<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">' +
+        '<div class="ico">👤</div>' +
+        '<div style="flex:1;min-width:0">' +
+          '<b style="font-size:17px">' + esc(S.fullName || S.login) + '</b>' +
+          '<div class="sub">Login: ' + esc(S.login) + (S.isSuperAdmin ? ' · Super Admin' : '') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="lb">Telegram</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">' +
+        '<div><b>' + esc(S.tgFirstName || '—') + '</b>' +
+        '<div class="sub">' + esc(S.tgUsername || '') + '</div></div>' +
+        tgStatus +
+      '</div>' +
+      '</div>';
+
+    html += '<div class="card"><h3>Ismni o\'zgartirish</h3>' +
+      '<input id="profName" placeholder="To\'liq ism" value="' + esc(S.fullName) + '">' +
+      '<div style="margin-top:12px"><button class="btn primary" data-act="save-name">Saqlash</button></div>' +
+      '</div>';
+
+    html += '<div class="card"><h3>Parolni o\'zgartirish</h3>' +
+      '<input id="oldPass" type="password" placeholder="Hozirgi parol">' +
+      '<input id="newPass" type="password" placeholder="Yangi parol" style="margin-top:10px">' +
+      '<div style="margin-top:12px"><button class="btn primary" data-act="change-pass">O\'zgartirish</button></div>' +
+      '</div>';
+
+    html += '<div class="card">' +
+      '<button class="btn ghost primary" data-act="logout">Chiqish</button>' +
+      '</div>';
+
+    $('profileBox').innerHTML = html;
+  }
+
+  async function saveName() {
+    var name = $('profName').value.trim();
+    try {
+      var r = await api('saveProfileName', [S.login, name]);
+      if (r.success) { S.fullName = name; toast('Saqlandi'); renderProfile(); }
+      else toast(r.message, true);
+    } catch (e) { toast(e.message, true); }
+  }
+
+  async function changePass() {
+    var o = $('oldPass').value;
+    var n = $('newPass').value;
+    if (!o || !n) { toast('Ikkala maydonni to\'ldiring', true); return; }
+    try {
+      var r = await api('changePassword', [S.login, o, n]);
+      if (r.success) { toast('Parol o\'zgartirildi'); $('oldPass').value = ''; $('newPass').value = ''; }
+      else toast(r.message, true);
+    } catch (e) { toast(e.message, true); }
+  }
+
+  // ============================================================
+  //  SUPER ADMIN
+  // ============================================================
+  async function loadSuperAdmin() {
+    $('superStats').innerHTML = '<p class="sub">Yuklanmoqda…</p>';
+    $('adminsList').innerHTML = '';
+    try {
+      var d = await api('getSuperAdminDashboard', []);
+      if (!d || !d.success) { $('superStats').innerHTML = '<div class="empty"><b>Xatolik</b></div>'; return; }
+      $('superStats').innerHTML = '<div class="card">' +
+        '<div style="display:flex;justify-content:space-between;margin-bottom:10px">' +
+          '<span class="sub">Jami adminlar</span><b>' + (d.totalAdmins || 0) + '</b></div>' +
+        '<div style="display:flex;justify-content:space-between">' +
+          '<span class="sub">Bo\'limlar</span><b>' + (d.totalSections || 0) + '</b></div>' +
         '</div>';
 
-      if (!res.admins || res.admins.length === 0) {
-        html += '<div class="empty"><div class="empty-icon">&#128081;</div><div>Adminlar yo\'q</div></div>';
-      } else {
-        res.admins.forEach(function(a) {
-          var loginEsc = escapeJs(a.login);
-          html += '<div class="admin-card">' +
-            '<div class="admin-card-header">' +
-              '<div><div class="admin-card-name">' + escapeHtml(a.fullName || a.login) + '</div>' +
-              '<div class="admin-card-login">Login: ' + escapeHtml(a.login) + '</div></div>' +
-              '<div><button class="btn-icon danger" onclick="deleteAdmin(\'' + loginEsc + '\')">O\'chirish</button></div>' +
-            '</div><div class="admin-sections">';
-          ['dars', 'fayllar', 'testlar', 'natijalar', 'davomat', 'profil'].forEach(function(sec) {
-            var blocked = a.blocked.indexOf(sec) > -1;
-            html += '<div class="section-toggle ' + (blocked ? 'off' : 'on') + '" onclick="toggleSection(\'' + loginEsc + '\',\'' + sec + '\',' + (blocked ? 'true' : 'false') + ')">' +
-              (blocked ? '&#128683;' : '&#10004;') + ' ' + sec + '</div>';
-          });
-          html += '</div></div>';
-        });
-      }
-      el.innerHTML = html;
-    })
-    .withFailureHandler(function(err) {
-      el.innerHTML = '<div class="empty"><div style="color:var(--danger)">Xato: ' + escapeHtml(err.message) + '</div></div>';
-    })
-    .getSuperAdminDashboard();
-}
-
-function toggleSection(login, section, currentlyBlocked) {
-  var block = !currentlyBlocked;
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (res.success) { showToast(res.message, 'success'); loadSuperAdmin(); }
-      else showToast(res.message, 'error');
-    })
-    .withFailureHandler(function(err) { showToast("Xato: " + err.message, 'error'); })
-    .toggleSectionForAdmin(login, section, block);
-}
-
-function deleteAdmin(login) {
-  if (!confirm("Bu adminni o'chirishni tasdiqlaysizmi?")) return;
-  google.script.run
-    .withSuccessHandler(function(res) { alert(res.message); if (res.success) loadSuperAdmin(); })
-    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
-    .deleteAdminUser(login);
-}
-
-function openAddAdminModal() {
-  document.getElementById('addAdminModal').classList.remove('hidden');
-  document.getElementById('newAdminLogin').value = '';
-  document.getElementById('newAdminPass').value = '';
-  document.getElementById('newAdminFullName').value = '';
-}
-function closeAddAdminModal() {
-  document.getElementById('addAdminModal').classList.add('hidden');
-}
-function addNewAdmin() {
-  var login = document.getElementById('newAdminLogin').value.trim();
-  var pass = document.getElementById('newAdminPass').value.trim();
-  var fullName = document.getElementById('newAdminFullName').value.trim();
-  if (!login || !pass) return alert("Login va parolni to'ldiring!");
-  google.script.run
-    .withSuccessHandler(function(res) {
-      alert(res.message);
-      if (res.success) { closeAddAdminModal(); loadSuperAdmin(); }
-    })
-    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
-    .addAdminBySuperAdmin(login, pass, fullName, 'admin');
-}
-
-// ================================================================
-// WORD HUJJAT
-// ================================================================
-var wordIframeReady = false;
-var currentDocUrl = "";
-var pendingDocxBase64 = "";
-var pendingHtmlContent = "";
-var pendingFileName = "";
-
-function loadHujjatSection() {
-  loadSavedDocs();
-  if (!wordIframeReady) initWordIframe();
-}
-
-function toggleDocsSidebar() {
-  var sidebar = document.getElementById('wordSidebar');
-  var btn = document.getElementById('docsToggleBtn');
-  if (!sidebar || !btn) return;
-  sidebar.classList.toggle('collapsed');
-  btn.classList.toggle('active', !sidebar.classList.contains('collapsed'));
-}
-
-function initWordIframe() {
-  var iframe = document.getElementById('wordIframe');
-  var loading = document.getElementById('wordLoading');
-  if (!iframe) return;
-  loading.style.display = 'flex';
-  loading.innerHTML = '<div class="spinner"></div><p>Word muharriri yuklanmoqda...</p>';
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (res && res.success && res.html) {
-        iframe.srcdoc = res.html;
-        iframe.addEventListener('load', function handler() {
-          iframe.removeEventListener('load', handler);
-          setTimeout(function() {
-            try {
-              wordIframeReady = true;
-              loading.style.display = 'none';
-              setupIframeHooks();
-            } catch (e) {
-              loading.innerHTML = '<p style="color:#f72585">Xato: ' + escapeHtml(e.message) + '</p>';
-            }
-          }, 800);
-        });
-      } else {
-        loading.innerHTML = '<p style="color:#f72585">Xato: ' + escapeHtml((res && res.message) || "Word yuklanmadi") + '</p>';
-      }
-    })
-    .withFailureHandler(function(err) {
-      loading.innerHTML = '<p style="color:#f72585">Xato: ' + escapeHtml(err.message) + '</p>';
-    })
-    .getWebWordHtml();
-}
-
-function setupIframeHooks() {
-  var iframe = document.getElementById('wordIframe');
-  var win = iframe.contentWindow;
-  if (!win) return;
-  try {
-    win.saveLocal = function() { saveWordToDrive(); };
-    win.exp = function() { saveWordToDrive(); };
-    if (typeof win.setAdminName === 'function') win.setAdminName(currentAdmin);
-  } catch (e) {}
-}
-
-function saveWordToDrive() {
-  var iframe = document.getElementById('wordIframe');
-  if (!iframe || !wordIframeReady) { showToast("Muharrir hali tayyor emas", 'error'); return; }
-  var doc = iframe.contentDocument;
-  if (!doc) { showToast("Hujjat topilmadi", 'error'); return; }
-  var sheets = Array.from(doc.querySelectorAll('.sheet'));
-  if (sheets.length === 0) { showToast("Hujjat bo'sh!", 'error'); return; }
-  pendingHtmlContent = sheets.map(function(s) {
-    var clone = s.querySelector('.sheet-content').cloneNode(true);
-    clone.querySelectorAll('.table-hint').forEach(function(h) { h.remove(); });
-    return clone.innerHTML;
-  }).join('<div style="page-break-before:always"></div>');
-  showToast("DOCX tayyorlanmoqda...");
-  generateDocxBase64(function(base64) {
-    if (!base64) { showToast("DOCX yaratib bo'lmadi", 'error'); return; }
-    pendingDocxBase64 = base64;
-    var defaultName = 'Hujjat_' + new Date().toLocaleDateString('uz-UZ').replace(/\./g, '-');
-    openFilenameModal(defaultName);
-  });
-}
-window.saveWordToDrive = saveWordToDrive;
-
-function generateDocxBase64(callback) {
-  try {
-    var iframe = document.getElementById('wordIframe');
-    var win = iframe.contentWindow;
-    var doc = iframe.contentDocument;
-    var JSZipLib = win.JSZip;
-    if (!JSZipLib) { showToast("JSZip topilmadi", 'error'); callback(null); return; }
-    var parser = doc.createElement('div');
-    parser.innerHTML = pendingHtmlContent;
-    var imgs = [];
-    parser.querySelectorAll('img').forEach(function(im, i) {
-      var src = im.getAttribute('src') || '';
-      var m = src.match(/^data:(image\/\w+);base64,(.+)$/);
-      if (m) {
-        var ext = m[1].split('/')[1];
-        var n = 'img' + i + '.' + ext;
-        imgs.push([n, m[1], m[2]]);
-        im.setAttribute('src', n);
-      }
-    });
-    var html = '<html><head><meta charset="utf-8"></head><body style="font-family:\'Times New Roman\';font-size:14pt">' + parser.innerHTML + '</body></html>';
-    var b64unicode = function(s) { return btoa(unescape(encodeURIComponent(s))); };
-    var wrap76 = function(s) { return s.replace(/.{76}/g, '$&\r\n'); };
-    var mht = 'MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="X"; type="text/html"\r\n\r\n--X\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///a.html\r\n\r\n' + wrap76(b64unicode(html)) + '\r\n';
-    imgs.forEach(function(i) {
-      mht += '--X\r\nContent-Type: ' + i[1] + '\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///' + i[0] + '\r\n\r\n' + wrap76(i[2]) + '\r\n';
-    });
-    mht += '--X--';
-    var R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-    var X = '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"' + '?>';
-    var z = new JSZipLib();
-    z.file('[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="mht" ContentType="message/rfc822"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
-    z.file('_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="word/document.xml"/></Relationships>');
-    z.file('word/_rels/document.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/aFChunk" Target="afchunk.mht"/></Relationships>');
-    z.file('word/afchunk.mht', mht);
-    z.file('word/document.xml', X + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="' + R + '"><w:body><w:altChunk r:id="rId1"/><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>');
-    z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
-      .then(function(blob) {
-        var reader = new FileReader();
-        reader.onload = function() { callback(reader.result.split(',')[1]); };
-        reader.onerror = function() { callback(null); };
-        reader.readAsDataURL(blob);
-      })
-      .catch(function() { callback(null); });
-  } catch (e) { callback(null); }
-}
-
-function openFilenameModal(defaultName) {
-  var modal = document.getElementById('filenameModal');
-  var input = document.getElementById('filenameInput');
-  input.value = defaultName || 'Hujjat';
-  modal.classList.remove('hidden');
-  setTimeout(function() { input.focus(); input.select(); }, 100);
-}
-function closeFilenameModal() { document.getElementById('filenameModal').classList.add('hidden'); }
-function confirmFilenameModal() {
-  var name = document.getElementById('filenameInput').value.trim();
-  if (!name) { alert("Fayl nomini kiriting!"); return; }
-  pendingFileName = name;
-  closeFilenameModal();
-  submitWordSave();
-}
-window.closeFilenameModal = closeFilenameModal;
-window.confirmFilenameModal = confirmFilenameModal;
-
-document.getElementById('filenameInput').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') { e.preventDefault(); confirmFilenameModal(); }
-});
-
-function submitWordSave() {
-  if (!pendingDocxBase64 && !pendingHtmlContent) { showToast("Saqlash uchun ma'lumot yo'q", 'error'); return; }
-  showToast("Serverga saqlanmoqda...");
-  var onOk = function(res) {
-    if (res && res.success) {
-      if (res.docxUrl) currentDocUrl = res.docxUrl;
-      showToast(currentDocUrl ? "Hujjat saqlandi!" : "Saqlandi", 'success');
-      loadSavedDocs();
-    } else showToast((res && res.message) || "Xato", 'error');
-  };
-  var onErr = function(err) { showToast("Xato: " + err.message, 'error'); };
-  if (currentDocUrl) {
-    google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr)
-      .updateWordDocument(currentAdmin, currentDocUrl, pendingFileName, pendingDocxBase64, pendingHtmlContent);
-  } else {
-    google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr)
-      .saveWordDocument(currentAdmin, pendingFileName, pendingDocxBase64, pendingHtmlContent);
-  }
-  setTimeout(function() { pendingDocxBase64 = ""; pendingHtmlContent = ""; pendingFileName = ""; }, 500);
-}
-
-function loadSavedDocs() {
-  var listEl = document.getElementById('savedDocsList');
-  var refreshBtn = document.getElementById('docsRefreshBtn');
-  if (!listEl) return;
-  if (refreshBtn) { refreshBtn.classList.add('spinning'); setTimeout(function() { refreshBtn.classList.remove('spinning'); }, 800); }
-  listEl.innerHTML = '<div class="empty-state">Yuklanmoqda...</div>';
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (!res || !res.success || !res.documents || res.documents.length === 0) {
-        listEl.innerHTML = '<div class="empty-state">Hujjatlar yo\'q<br><small>Yangi hujjat yarating</small></div>';
-        return;
-      }
-      var html = '';
-      res.documents.forEach(function(d) {
-        var isActive = (d.url === currentDocUrl);
-        var urlEsc = escapeJs(d.url);
-        html += '<div class="saved-doc-item' + (isActive ? ' active-doc' : '') + '" data-url="' + escapeHtml(d.url) + '" onclick="openSavedDoc(\'' + urlEsc + '\')">' +
-          '<div class="doc-icon">&#128196;</div>' +
-          '<div class="doc-info"><div class="doc-name">' + escapeHtml(d.fileName || 'Hujjat') + '</div><div class="doc-date">' + formatDateUz(d.date) + '</div></div>' +
-          '<button class="doc-delete" onclick="event.stopPropagation();deleteSavedDoc(\'' + urlEsc + '\')" title="O\'chirish">&#128465;</button>' +
+      var admins = d.admins || [];
+      if (!admins.length) { $('adminsList').innerHTML = '<div class="empty"><b>Admin yo\'q</b></div>'; return; }
+      $('adminsList').innerHTML = admins.map(function (a) {
+        var blocked = a.blocked || [];
+        return '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+            '<div><b>' + esc(a.login) + '</b><div class="sub">' + esc(a.fullName || '') + '</div></div>' +
+            '<span class="tag ' + (a.role === 'admin' ? 'prim' : 'gold') + '">' + esc(a.role) + '</span>' +
+          '</div>' +
+          '<div class="sub" style="margin-bottom:8px">Bloklangan: ' + (blocked.length ? blocked.join(', ') : 'yo\'q') + '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+            '<button class="btn sm ghost" data-act="sa-toggle" data-login="' + esc(a.login) + '" data-sec="dars">Dars</button>' +
+            '<button class="btn sm ghost" data-act="sa-toggle" data-login="' + esc(a.login) + '" data-sec="fayllar">Fayllar</button>' +
+            '<button class="btn sm ghost" data-act="sa-toggle" data-login="' + esc(a.login) + '" data-sec="testlar">Testlar</button>' +
+            '<button class="btn sm ghost" data-act="sa-toggle" data-login="' + esc(a.login) + '" data-sec="natijalar">Natijalar</button>' +
+            '<button class="btn sm ghost" data-act="sa-toggle" data-login="' + esc(a.login) + '" data-sec="davomat">Davomat</button>' +
+          '</div>' +
+          '<div style="margin-top:10px">' +
+            '<button class="btn sm danger" data-act="sa-del" data-login="' + esc(a.login) + '">O\'chirish</button>' +
+          '</div>' +
           '</div>';
-      });
-      listEl.innerHTML = html;
-    })
-    .withFailureHandler(function(err) {
-      listEl.innerHTML = '<div class="empty-state" style="color:#f72585">Xato: ' + escapeHtml(err.message) + '</div>';
-    })
-    .getMyWordDocuments(currentAdmin);
-}
-
-function formatDateUz(iso) {
-  if (!iso) return '';
-  var d = new Date(iso);
-  if (isNaN(d.getTime())) return '';
-  var p = function(n) { return String(n).padStart(2, '0'); };
-  return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-}
-
-function openSavedDoc(url) {
-  if (!url) return;
-  if (!wordIframeReady) { showToast("Muharrir yuklanmoqda, kuting...", 'error'); return; }
-  showToast("Hujjat ochilmoqda...");
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (res && res.success && res.html !== undefined) {
-        currentDocUrl = url;
-        loadHtmlIntoIframe(res.html);
-        showToast((res.fileName || 'Hujjat') + " ochildi", 'success');
-        document.querySelectorAll('.saved-doc-item').forEach(function(el) {
-          el.classList.toggle('active-doc', el.dataset.url === url);
-        });
-        if (window.innerWidth < 1024) {
-          var sidebar = document.getElementById('wordSidebar');
-          var btn = document.getElementById('docsToggleBtn');
-          if (sidebar && !sidebar.classList.contains('collapsed')) { sidebar.classList.add('collapsed'); btn.classList.remove('active'); }
-        }
-      } else showToast((res && res.message) || "Hujjat topilmadi", 'error');
-    })
-    .withFailureHandler(function(err) { showToast("Xato: " + err.message, 'error'); })
-    .getWordDocumentHtml(url);
-}
-window.openSavedDoc = openSavedDoc;
-
-function loadHtmlIntoIframe(htmlContent) {
-  var iframe = document.getElementById('wordIframe');
-  if (!iframe || !wordIframeReady) return;
-  var doc = iframe.contentDocument;
-  var win = iframe.contentWindow;
-  if (!doc || !win) return;
-  try { if (typeof win.loadHtml === 'function') { win.loadHtml(htmlContent); return; } } catch (e) {}
-  var pagesWrap = doc.getElementById('pagesWrap');
-  if (!pagesWrap) return;
-  pagesWrap.innerHTML = '';
-  var parts = (htmlContent || '').split('<div style="page-break-before:always"></div>');
-  if (parts.length === 0) parts = ['<p><br></p>'];
-  parts.forEach(function(part, idx) {
-    var sheet = doc.createElement('div');
-    sheet.className = 'sheet a4';
-    var label = doc.createElement('div');
-    label.className = 'sheet-label';
-    label.textContent = 'Varaq ' + (idx + 1);
-    var content = doc.createElement('div');
-    content.className = 'sheet-content';
-    content.contentEditable = 'true';
-    content.innerHTML = part || '<p><br></p>';
-    sheet.appendChild(label);
-    sheet.appendChild(content);
-    pagesWrap.appendChild(sheet);
-  });
-  try { if (typeof win.selectSheet === 'function') win.selectSheet(0); } catch (e) {}
-}
-
-function newWordDoc() {
-  if (currentDocUrl || (wordIframeReady && hasContentInIframe())) {
-    if (!confirm("Yangi hujjat yaratilsinmi?")) return;
+      }).join('');
+    } catch (e) {
+      $('superStats').innerHTML = '<div class="empty"><b>Xatolik</b><span>' + esc(e.message) + '</span></div>';
+    }
   }
-  currentDocUrl = "";
-  var iframe = document.getElementById('wordIframe');
-  if (iframe && wordIframeReady) {
+
+  async function saAdd() {
+    var login = $('saLogin').value.trim();
+    var pass = $('saPass').value;
+    var name = $('saName').value.trim();
+    if (!login || !pass) { toast('Login va parol kerak', true); return; }
     try {
-      var win = iframe.contentWindow;
-      if (typeof win.clearAll === 'function') win.clearAll();
-      else if (typeof win.addSheet === 'function') win.addSheet();
-    } catch (e) {}
+      var r = await api('addAdminBySuperAdmin', [login, pass, name, 'admin']);
+      if (r.success) { toast('Admin qo\'shildi'); $('saLogin').value = ''; $('saPass').value = ''; $('saName').value = ''; loadSuperAdmin(); }
+      else toast(r.message, true);
+    } catch (e) { toast(e.message, true); }
   }
-  document.querySelectorAll('.saved-doc-item').forEach(function(el) { el.classList.remove('active-doc'); });
-  showToast("Yangi hujjat yaratildi", 'success');
-}
-window.newWordDoc = newWordDoc;
 
-function hasContentInIframe() {
-  try {
-    var doc = document.getElementById('wordIframe').contentDocument;
-    var sheets = doc.querySelectorAll('.sheet');
-    for (var i = 0; i < sheets.length; i++) {
-      var content = sheets[i].querySelector('.sheet-content');
-      if (content && content.textContent.trim().length > 0) return true;
-    }
-    return false;
-  } catch (e) { return false; }
-}
-
-function deleteSavedDoc(url) {
-  if (!url) return;
-  if (!confirm("Bu hujjatni o'chirishni tasdiqlaysizmi?")) return;
-  showToast("O'chirilmoqda...");
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (res && res.success) {
-        showToast("Hujjat o'chirildi", 'success');
-        if (currentDocUrl === url) {
-          currentDocUrl = "";
-          var iframe = document.getElementById('wordIframe');
-          if (iframe && wordIframeReady) {
-            try { var win = iframe.contentWindow; if (typeof win.clearAll === 'function') win.clearAll(); } catch (e) {}
-          }
-        }
-        loadSavedDocs();
-      } else showToast((res && res.message) || "Xato", 'error');
-    })
-    .withFailureHandler(function(err) { showToast("Xato: " + err.message, 'error'); })
-    .deleteWordDocument(currentAdmin, url);
-}
-window.deleteSavedDoc = deleteSavedDoc;
-
-// ================================================================
-// INIT
-// ================================================================
-document.addEventListener('keydown', function(e) {
-  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-    var activeEl = document.querySelector('.section.active');
-    if (activeEl && activeEl.id === 'section-hujjat') {
-      e.preventDefault();
-      saveWordToDrive();
-    }
+  async function saToggle(login, sec) {
+    try {
+      var cur = await api('getBlockedSections', [login]);
+      var blocked = cur || [];
+      var isBlocked = blocked.indexOf(sec) >= 0;
+      await api('toggleSectionForAdmin', [login, sec, !isBlocked]);
+      toast(isBlocked ? 'Ochilди' : 'Bloklandi');
+      loadSuperAdmin();
+    } catch (e) { toast(e.message, true); }
   }
-});
+
+  async function saDel(login) {
+    if (!confirm(login + ' ni o\'chirishni tasdiqlaysizmi?')) return;
+    try {
+      var r = await api('deleteAdminUser', [login]);
+      if (r.success) { toast('O\'chirildi'); loadSuperAdmin(); }
+      else toast(r.message, true);
+    } catch (e) { toast(e.message, true); }
+  }
+
+  // ============================================================
+  //  DETAIL SCREEN
+  // ============================================================
+  function openDetail(title) {
+    $('detailTitle').textContent = title || 'Batafsil';
+    $('detailScreen').hidden = false;
+    $('detailBody').innerHTML = '';
+  }
+  function closeDetail() {
+    $('detailScreen').hidden = true;
+    $('detailBody').innerHTML = '';
+  }
+
+  // ============================================================
+  //  HODISALAR
+  // ============================================================
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var id = el.getAttribute('data-id');
+
+    switch (act) {
+      case 'login-tab': showLoginTab(el.getAttribute('data-tab')); break;
+      case 'do-login': doLogin(); break;
+      case 'do-register': doRegister(); break;
+      case 'req-reset': reqReset(); break;
+      case 'do-reset': doReset(); break;
+      case 'logout': logout(); break;
+
+      case 'tab': go(id); break;
+      case 'close-detail': closeDetail(); break;
+      case 'open-test': openTest(id); break;
+
+      case 'upload-file': uploadFile(); break;
+      case 'del-file': delFile(id); break;
+
+      case 'change-group': changeGroup(el.value); break;
+      case 'change-subject': changeSubject(el.value); break;
+      case 'change-att-group': changeAttGroup(el.value); break;
+      case 'att-mark': markAtt(el.getAttribute('data-id'), el.getAttribute('data-g'), el.getAttribute('data-s')); break;
+
+      case 'save-name': saveName(); break;
+      case 'change-pass': changePass(); break;
+
+      case 'super-add': saAdd(); break;
+      case 'sa-toggle': saToggle(el.getAttribute('data-login'), el.getAttribute('data-sec')); break;
+      case 'sa-del': saDel(el.getAttribute('data-login')); break;
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var act = t.getAttribute('data-act');
+    if (act === 'change-group') changeGroup(t.value);
+    else if (act === 'change-subject') changeSubject(t.value);
+    else if (act === 'change-att-group') changeAttGroup(t.value);
+  });
+
+  // ============================================================
+  //  ISHGA TUSHIRISH
+  // ============================================================
+  document.querySelectorAll('[data-ic]').forEach(function (el) {
+    el.innerHTML = ic(I[el.getAttribute('data-ic')], Number(el.getAttribute('data-s')) || 22);
+  });
+
+  var splashAt = Date.now();
+  setTimeout(function () { $('sfill').style.width = '70%'; }, 60);
+
+  function hideSplash() {
+    $('sfill').style.width = '100%';
+    var wait = Math.max(0, 1200 - (Date.now() - splashAt));
+    setTimeout(function () {
+      $('splash').classList.add('out');
+      setTimeout(function () { $('splash').hidden = true; }, 550);
+    }, wait);
+  }
+
+  function init() {
+    showTGInfo();
+    showLoginTab('login');
+    $('loginScreen').hidden = false;
+    hideSplash();
+  }
+
+  init();
 </script>
 </body>
 </html>
