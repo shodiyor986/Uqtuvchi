@@ -99,6 +99,7 @@
     display: flex; align-items: center; justify-content: center; font-size: 28px;
     background: linear-gradient(145deg, #1d6c66, #0d3550); border: 1px solid rgba(255,255,255,.1);
   }
+  .ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .ico.sm { width: 44px; height: 44px; border-radius: 13px; font-size: 22px; }
 
   /* LOGIN */
@@ -158,19 +159,16 @@
     padding: calc(var(--top) + 12px) 16px 8px;
   }
   .brand { display: flex; align-items: center; gap: 10px; }
-  .mark {
-    width: 32px; height: 32px; border-radius: 9px; flex: none;
-    display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, var(--turq), var(--gold2)); font-size: 18px;
-  }
+  .mark { width: 30px; height: 30px; flex: none; }
   .wm { font-size: 20px; font-weight: 500; letter-spacing: .3px; }
   .wm b { font-weight: 800; color: var(--gold); margin-left: 2px; }
   .avatar {
-    width: 38px; height: 38px; border-radius: 50%; overflow: hidden; flex: none;
+    width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex: none;
     display: flex; align-items: center; justify-content: center; font-weight: 700;
     background: linear-gradient(135deg, var(--turq2), var(--gold2)); border: 1.5px solid var(--gold);
     cursor: pointer;
   }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
   #main { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 110px; }
   .hero {
     position: relative; overflow: hidden; border-radius: 22px; padding: 20px; margin-bottom: 14px;
@@ -181,7 +179,8 @@
     content: ''; position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(circle at 92% 8%, rgba(226,181,85,.2), transparent 45%);
   }
-  .hero > * { position: relative; z-index: 1; }
+  .hero > .eyebrow, .hero > h2, .hero > p { position: relative; z-index: 1; }
+  .hero-star { position: absolute; right: -18px; bottom: -22px; width: 160px; height: 160px; opacity: .14; }
   .eyebrow { font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); font-weight: 700; }
   .hero h2 { font-size: 22px; margin: 6px 0 4px; }
   .hero p { color: #c9dde6; font-size: 14px; }
@@ -208,8 +207,16 @@
     cursor: pointer;
   }
   .app-row:active { background: var(--surface2); }
-  .app-row .ainfo { flex: 1; min-width: 0; }
-  .app-row b { font-size: 15px; display: block; }
+  .app-row .ainfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .app-row b { font-size: 15px; }
+  .chev { color: var(--mut); display: flex; }
+  .mini {
+    width: 30px; height: 30px; border-radius: 50%; flex: none; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface2); color: var(--txt);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* NAV */
   .nav {
     position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px;
     z-index: 10; display: flex; justify-content: space-around;
@@ -222,6 +229,8 @@
   }
   .nav-btn span { font-size: 11px; font-weight: 600; }
   .nav-btn.on { color: var(--gold); }
+
+  /* SCREEN */
   .screen {
     position: fixed; inset: 0; z-index: 40; background: var(--bg);
     display: flex; flex-direction: column;
@@ -270,6 +279,8 @@
     box-shadow: 0 10px 30px rgba(0,0,0,.4);
   }
   .toast.err { background: #3a1a24; border-color: rgba(255,138,149,.4); color: #ffd6dc; }
+
+  /* SPLASH */
   #splash {
     position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px;
@@ -277,12 +288,7 @@
     transition: opacity .55s ease;
   }
   #splash.out { opacity: 0; pointer-events: none; }
-  .splash-mark {
-    width: 84px; height: 84px; border-radius: 22px;
-    display: flex; align-items: center; justify-content: center; font-size: 42px;
-    background: linear-gradient(135deg, var(--turq), var(--gold2));
-    animation: spin 14s linear infinite;
-  }
+  .splash-mark { width: 84px; height: 84px; animation: spin 14s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .swm { font-size: 28px; font-weight: 500; letter-spacing: .3px; }
   .swm b { color: var(--gold); font-weight: 800; }
@@ -295,8 +301,17 @@
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gStar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3d27a"/>
+      <stop offset="1" stop-color="#2bc4b5"/>
+    </linearGradient>
+  </defs>
+</svg>
+
 <div id="splash">
-  <div class="splash-mark">🎓</div>
+  <svg class="splash-mark" viewBox="0 0 48 48" data-mark></svg>
   <div class="swm">Edu<b>Panel</b></div>
   <div class="pbar"><b id="sfill"></b></div>
 </div>
@@ -382,7 +397,7 @@
 <div id="app" hidden>
   <header class="top">
     <div class="brand">
-      <div class="mark">🎓</div>
+      <svg class="mark" viewBox="0 0 48 48" data-mark></svg>
       <span class="wm">Edu<b>Panel</b></span>
     </div>
     <div class="avatar" id="av" data-act="tab" data-id="profil">?</div>
@@ -391,7 +406,8 @@
   <main id="main">
     <section id="scr-home">
       <div class="hero">
-        <span class="eyebrow">Xush kelibsiz</span>
+        <svg class="hero-star" viewBox="0 0 48 48" data-mark></svg>
+        <span class="eyebrow">EduPanel tizimi</span>
         <h2 id="heroName">Salom!</h2>
         <p id="heroSub">Bugungi darslaringizni ko'ring</p>
       </div>
@@ -503,7 +519,28 @@
     try { TG.setHeaderColor('#071520'); TG.setBackgroundColor('#071520'); } catch (e) {}
   }
 
-  var INIT = (TG && TG.initData) || '';
+  function applyInsets() {
+    var top = 0;
+    try {
+      if (TG && TG.isFullscreen) {
+        top = ((TG.safeAreaInset && TG.safeAreaInset.top) || 0) +
+              ((TG.contentSafeAreaInset && TG.contentSafeAreaInset.top) || 0) || 56;
+      }
+    } catch (e) {}
+    document.documentElement.style.setProperty('--top', top + 'px');
+  }
+  applyInsets();
+  window.addEventListener('resize', applyInsets);
+
+  function initDataFromHash() {
+    var h = String(location.hash || '').replace(/^#/, '').split('&');
+    for (var i = 0; i < h.length; i++) {
+      var k = h[i].indexOf('=');
+      if (k > 0 && h[i].slice(0, k) === 'tgWebAppData') return decodeURIComponent(h[i].slice(k + 1));
+    }
+    return '';
+  }
+  var INIT = (TG && TG.initData) || initDataFromHash() || '';
   var TG_USER = (TG && TG.initDataUnsafe && TG.initDataUnsafe.user) || null;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -565,17 +602,23 @@
     back: '<path d="M15 18l-6-6 6-6"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
-    upload: '<path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
-    dl: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
-    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
-    shield: '<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/>',
-    check: '<path d="M20 6L9 17l-5-5"/>'
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/>'
   };
   function ic(p, s) {
     s = s || 20;
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
            'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+  }
+
+  var STAR_POINTS = '24,2 28.2,13.8 39.6,8.4 34.2,19.8 46,24 34.2,28.2 39.6,39.6 28.2,34.2 24,46 19.8,34.2 8.4,39.6 13.8,28.2 2,24 13.8,19.8 8.4,8.4 19.8,13.8';
+  var MARK = '<polygon points="' + STAR_POINTS + '" fill="url(#gStar)"/>';
+
+  function paintMarks() {
+    document.querySelectorAll('[data-mark]').forEach(function (el) {
+      if (!el.innerHTML) el.innerHTML = MARK;
+    });
   }
 
   // LOGIN
@@ -602,7 +645,6 @@
     S.tgChatId = String(TG_USER.id || '');
   }
 
-  // Ilova ochilganda Telegram ma'lumotlarini yozish
   async function registerTelegramOnStart() {
     if (!INIT) return;
     try {
@@ -633,7 +675,6 @@
       }
       S.login = r.login;
       S.isSuperAdmin = !!r.isSuperAdmin;
-      // Login bilan Telegram bog'lash (Telegram_Users dagi login ustuniga)
       if (INIT) {
         try { await api('bindTelegramToLogin', [{ initData: INIT, login: login }]); S.tgLinked = true; }
         catch (e) {}
@@ -722,9 +763,11 @@
   function enterApp() {
     $('loginScreen').hidden = true;
     $('app').hidden = false;
+    setAvatar();
     renderHome();
     renderProfile();
     go('home');
+    paintMarks();
   }
 
   function logout() {
@@ -734,6 +777,16 @@
     $('loginScreen').hidden = false;
     $('inPass').value = '';
     showLoginTab('login');
+  }
+
+  function setAvatar() {
+    var av = $('av'), url = '';
+    try { url = TG.initDataUnsafe.user.photo_url || ''; } catch (e) {}
+    if (url) {
+      av.innerHTML = '<img src="' + esc(url) + '" alt="">';
+    } else {
+      av.textContent = String(S.fullName || S.login || '?').replace('@', '').charAt(0).toUpperCase();
+    }
   }
 
   // MENU
@@ -1077,7 +1130,7 @@
     var name = $('profName').value.trim();
     try {
       var r = await api('saveProfileName', [S.login, name]);
-      if (r.success) { S.fullName = name; toast('Saqlandi'); renderProfile(); }
+      if (r.success) { S.fullName = name; toast('Saqlandi'); renderProfile(); setAvatar(); }
       else toast(r.message, true);
     } catch (e) { toast(e.message, true); }
   }
@@ -1214,12 +1267,16 @@
   document.querySelectorAll('[data-ic]').forEach(function (el) {
     el.innerHTML = ic(I[el.getAttribute('data-ic')], Number(el.getAttribute('data-s')) || 22);
   });
+  paintMarks();
 
   var splashAt = Date.now();
+  var splashDone = false;
   setTimeout(function () { $('sfill').style.width = '70%'; }, 60);
   function hideSplash() {
+    if (splashDone) return;
+    splashDone = true;
     $('sfill').style.width = '100%';
-    var wait = Math.max(0, 1200 - (Date.now() - splashAt));
+    var wait = Math.max(0, 1400 - (Date.now() - splashAt));
     setTimeout(function () {
       $('splash').classList.add('out');
       setTimeout(function () { $('splash').hidden = true; }, 550);
@@ -1228,10 +1285,10 @@
 
   async function init() {
     showTGInfo();
-    // Ilova ochilganda Telegram ma'lumotlarini saqlaymiz (login qilishdan oldin)
     await registerTelegramOnStart();
     showLoginTab('login');
     $('loginScreen').hidden = false;
+    paintMarks();
     hideSplash();
   }
 
