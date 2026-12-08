@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=yes">
 <meta name="theme-color" content="#4361ee">
 <title>EduPanel | Admin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -32,20 +33,8 @@ body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); 
 #adminPanel { display:none; }
 
 /* SIDEBAR */
-.sidebar {
-  width:var(--sidebar-w);
-  height:100vh;
-  background:linear-gradient(180deg,#4361ee,#7b2ff7);
-  position:fixed; left:0; top:0;
-  padding:24px 0;
-  display:flex; flex-direction:column;
-  z-index:200;
-  overflow-y:auto;
-  transition: transform 0.3s ease;
-}
-.sidebar.collapsed {
-  transform:translateX(-100%);
-}
+.sidebar { width:var(--sidebar-w); height:100vh; background:linear-gradient(180deg,#4361ee,#7b2ff7); position:fixed; left:0; top:0; padding:24px 0; display:flex; flex-direction:column; z-index:200; overflow-y:auto; transition:transform 0.3s ease; }
+.sidebar.collapsed { transform:translateX(-100%); }
 .sidebar-logo { color:white; font-size:1.25rem; font-weight:800; padding:0 24px 20px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
 .sidebar-logo span { font-size:0.75rem; opacity:0.7; display:block; }
 .sidebar-scroll { flex:1; overflow-y:auto; }
@@ -61,55 +50,17 @@ body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); 
 .sidebar-refresh { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); padding:6px 10px; border-radius:10px; color:white; cursor:pointer; font-size:14px; flex-shrink:0; }
 .sidebar-refresh:hover { background:rgba(255,255,255,0.3); }
 .sidebar-refresh.spinning { animation:spinRefresh 0.8s linear; }
-.sidebar-close-btn {
-  background:rgba(255,255,255,0.15);
-  border:1px solid rgba(255,255,255,0.25);
-  padding:6px 10px;
-  border-radius:10px;
-  color:white;
-  cursor:pointer;
-  font-size:14px;
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:32px;
-  height:32px;
-}
+.sidebar-close-btn { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); padding:6px 10px; border-radius:10px; color:white; cursor:pointer; font-size:14px; flex-shrink:0; display:flex; align-items:center; justify-content:center; width:32px; height:32px; }
 .sidebar-close-btn:hover { background:rgba(255,255,255,0.3); }
 @keyframes spinRefresh { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
 
-/* MENU TOGGLE (ochish/yopish) tugmasi - har doim ko'rinadi */
-.menu-toggle-btn {
-  position:fixed;
-  top:16px;
-  left:16px;
-  z-index:250;
-  background:linear-gradient(135deg,#4361ee,#7b2ff7);
-  color:white;
-  border:none;
-  width:44px;
-  height:44px;
-  border-radius:12px;
-  cursor:pointer;
-  font-size:20px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  box-shadow:0 4px 14px rgba(67,97,238,0.4);
-  transition:all 0.3s;
-}
+/* MENU TOGGLE */
+.menu-toggle-btn { position:fixed; top:16px; left:16px; z-index:250; background:linear-gradient(135deg,#4361ee,#7b2ff7); color:white; border:none; width:44px; height:44px; border-radius:12px; cursor:pointer; font-size:20px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(67,97,238,0.4); transition:all 0.3s; }
 .menu-toggle-btn:hover { transform:scale(1.05); }
 .menu-toggle-btn.with-sidebar { left:calc(var(--sidebar-w) + 16px); }
 
-/* SIDEBAR OVERLAY (mobil uchun) */
-.sidebar-overlay {
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,0.5);
-  z-index:190;
-  display:none;
-}
+/* OVERLAY */
+.sidebar-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:190; display:none; }
 .sidebar-overlay.active { display:block; }
 
 /* MOBILE HEADER */
@@ -127,34 +78,23 @@ body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); 
 .banner-close { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.2); border:none; border-radius:20px; width:24px; height:24px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; color:white; }
 
 /* MAIN */
-.main-content {
-  padding:20px 16px;
-  padding-bottom:80px;
-  min-height:100vh;
-  margin-left:var(--sidebar-w);
-  transition:margin-left 0.3s ease;
-}
+.main-content { padding:20px 16px; padding-bottom:80px; min-height:100vh; margin-left:var(--sidebar-w); transition:margin-left 0.3s ease; }
 .main-content.full-width { margin-left:0; }
 .section { display:none; }
 .section.active { display:block; animation:fadeIn 0.3s; }
 @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
 
-/* PAGE */
 .page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
 .page-title { font-size:1.3rem; font-weight:800; }
 
-/* CARDS */
 .card { background:var(--card); border-radius:16px; padding:20px; box-shadow:var(--shadow); margin-bottom:16px; }
 .card-title { font-size:1rem; font-weight:700; margin-bottom:14px; color:var(--text); }
 
-/* FORMS */
 .form-group { margin-bottom:14px; }
 .form-label { display:block; font-size:0.85rem; font-weight:600; color:var(--muted); margin-bottom:6px; }
 .form-input, .form-select { width:100%; padding:12px 14px; border:2px solid var(--border); border-radius:12px; font-size:0.95rem; background:white; font-family:inherit; }
 .form-input:focus, .form-select:focus { outline:none; border-color:var(--primary); }
-textarea.form-input { min-height:80px; resize:vertical; }
 
-/* BUTTONS */
 .btn-primary-sm { background:linear-gradient(90deg,#4361ee,#7b2ff7); color:white; border:none; padding:10px 20px; border-radius:10px; cursor:pointer; font-weight:600; font-size:0.9rem; }
 .btn-primary-sm:hover { opacity:0.9; }
 .btn-secondary-sm { background:#eef0fd; color:#4361ee; border:2px solid #4361ee; padding:8px 16px; border-radius:10px; cursor:pointer; font-weight:600; font-size:0.85rem; }
@@ -164,7 +104,6 @@ textarea.form-input { min-height:80px; resize:vertical; }
 .btn-icon.danger { background:#ffe0ec; color:var(--danger); }
 .btn-icon.danger:hover { background:var(--danger); color:white; }
 
-/* LIST */
 .list-item { display:flex; align-items:center; gap:12px; padding:12px 14px; background:var(--card); border:1px solid var(--border); border-radius:12px; margin-bottom:8px; }
 .list-item:hover { border-color:var(--primary); }
 .list-item-info { flex:1; min-width:0; }
@@ -172,31 +111,25 @@ textarea.form-input { min-height:80px; resize:vertical; }
 .list-item-sub { font-size:0.8rem; color:var(--muted); margin-top:2px; }
 .list-item-actions { display:flex; gap:6px; flex-shrink:0; flex-wrap:wrap; }
 
-/* TABLE */
 .table-wrap { overflow-x:auto; border-radius:12px; }
 table.data-table { width:100%; border-collapse:collapse; background:white; }
 table.data-table th { background:var(--primary-light); color:var(--primary); padding:10px 12px; text-align:left; font-size:0.85rem; font-weight:700; }
 table.data-table td { padding:10px 12px; border-top:1px solid var(--border); font-size:0.9rem; }
 table.data-table tr:hover td { background:#fafbff; }
 
-/* EMPTY */
 .empty { text-align:center; padding:40px 20px; color:var(--muted); }
 .empty-icon { font-size:3rem; margin-bottom:10px; opacity:0.5; }
 
-/* LOADING */
 .loading { text-align:center; padding:30px; color:var(--muted); }
 .spinner { width:36px; height:36px; border:4px solid #dbe2ff; border-top-color:var(--primary); border-radius:50%; animation:spinRefresh 0.9s linear infinite; margin:0 auto 12px; }
 
-/* BADGE */
 .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600; }
 .badge-primary { background:var(--primary-light); color:var(--primary); }
 
-/* MODAL */
 .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; z-index:1000; padding:16px; }
 .modal-card { background:white; border-radius:24px; padding:26px 22px; width:100%; max-width:480px; position:relative; max-height:90vh; overflow-y:auto; }
 .modal-close { position:absolute; top:14px; right:14px; background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--muted); }
 
-/* FILENAME MODAL */
 .filename-modal .modal-card { max-width:420px; }
 .filename-modal h4 { margin-bottom:16px; font-size:1.1rem; }
 .filename-modal input { width:100%; padding:12px 14px; border:2px solid var(--border); border-radius:12px; font-size:1rem; margin-bottom:16px; font-family:inherit; }
@@ -206,13 +139,11 @@ table.data-table tr:hover td { background:#fafbff; }
 .filename-modal .btn-row .btn-ok { background:#4361ee; color:white; }
 .filename-modal .btn-row .btn-cancel { background:#eee; color:#333; }
 
-/* TOAST */
 .toast-notification { position:fixed; top:80px; left:50%; transform:translateX(-50%); background:#4361ee; color:white; padding:12px 24px; border-radius:12px; font-weight:600; font-size:0.9rem; box-shadow:0 8px 24px rgba(67,97,238,0.4); z-index:9999; animation:toastIn 0.3s ease; max-width:90%; text-align:center; }
 @keyframes toastIn { from { opacity:0; transform:translateX(-50%) translateY(-20px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
 .toast-notification.success { background:#2dc97e; }
 .toast-notification.error { background:#f72585; }
 
-/* SUPER ADMIN */
 .admin-card { background:var(--card); border-radius:16px; padding:16px; box-shadow:var(--shadow); margin-bottom:12px; }
 .admin-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; flex-wrap:wrap; gap:8px; }
 .admin-card-name { font-weight:700; font-size:1rem; }
@@ -222,13 +153,11 @@ table.data-table tr:hover td { background:#fafbff; }
 .section-toggle.on { background:#d4f5e3; border-color:var(--success); color:#0d8043; }
 .section-toggle.off { background:#ffe0ec; border-color:var(--danger); color:#c11c69; }
 
-/* STATS */
 .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:16px; }
 .stat-card { background:var(--card); border-radius:14px; padding:16px; box-shadow:var(--shadow); text-align:center; }
 .stat-value { font-size:1.8rem; font-weight:800; color:var(--primary); }
 .stat-label { font-size:0.8rem; color:var(--muted); margin-top:4px; }
 
-/* SCHEDULE */
 .schedule-day { margin-bottom:16px; }
 .schedule-day-title { font-weight:700; font-size:1rem; margin-bottom:8px; color:var(--primary); }
 .lesson-item { display:flex; gap:12px; padding:12px; background:var(--card); border-radius:12px; margin-bottom:8px; border-left:4px solid var(--primary); box-shadow:var(--shadow); }
@@ -237,12 +166,10 @@ table.data-table tr:hover td { background:#fafbff; }
 .lesson-subject { font-weight:600; font-size:0.95rem; }
 .lesson-group { font-size:0.85rem; color:var(--muted); margin-top:2px; }
 
-/* UPLOAD */
 .upload-area { border:2px dashed var(--border); border-radius:14px; padding:24px; text-align:center; cursor:pointer; transition:0.2s; background:white; }
 .upload-area:hover { border-color:var(--primary); background:var(--primary-light); }
 .upload-icon { font-size:2.5rem; margin-bottom:8px; opacity:0.6; }
 
-/* TEST QUESTIONS */
 .question-item { background:white; border-radius:12px; padding:14px; margin-bottom:10px; border:1px solid var(--border); position:relative; }
 .question-item .q-remove { position:absolute; top:8px; right:8px; background:#ffe0ec; color:var(--danger); border:none; border-radius:6px; width:26px; height:26px; cursor:pointer; font-weight:700; }
 .question-text { font-weight:600; margin-bottom:10px; font-size:0.95rem; }
@@ -253,7 +180,6 @@ table.data-table tr:hover td { background:#fafbff; }
 .option-input input[type=radio] { width:18px; height:18px; }
 .correct-badge { display:inline-block; padding:2px 8px; border-radius:6px; background:#d4f5e3; color:#0d8043; font-size:0.7rem; font-weight:700; margin-left:6px; }
 
-/* ATTENDANCE */
 .student-item { display:flex; align-items:center; justify-content:space-between; padding:12px; background:white; border-radius:12px; margin-bottom:8px; border:1px solid var(--border); gap:10px; flex-wrap:wrap; }
 .student-name { font-weight:600; font-size:0.95rem; flex:1; min-width:120px; }
 .attendance-btns { display:flex; gap:6px; }
@@ -315,7 +241,6 @@ table.data-table tr:hover td { background:#fafbff; }
 @media (max-width:1023px) {
   .sidebar { box-shadow:4px 0 20px rgba(0,0,0,0.15); }
   .main-content { margin-left:0; }
-  .main-content.full-width { margin-left:0; }
   .word-sidebar { position:absolute; left:0; top:0; bottom:0; z-index:20; box-shadow:4px 0 20px rgba(0,0,0,0.15); width:280px; }
   .word-sidebar.collapsed { transform:translateX(-100%); width:280px; opacity:1; pointer-events:none; }
 }
@@ -368,14 +293,9 @@ table.data-table tr:hover td { background:#fafbff; }
 
 <!-- ADMIN PANEL -->
 <div id="adminPanel">
-
-  <!-- MENU TOGGLE (har doim ko'rinadi) -->
   <button class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSidebar()" title="Panelni ochish/yopish">&#9776;</button>
-
-  <!-- SIDEBAR OVERLAY (mobil) -->
   <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
-  <!-- SIDEBAR -->
   <div class="sidebar" id="sidebar">
     <div class="sidebar-logo">
       <div>&#127891; EduPanel<span>v2.0 - Admin</span></div>
@@ -405,7 +325,6 @@ table.data-table tr:hover td { background:#fafbff; }
     </div>
   </div>
 
-  <!-- MOBILE HEADER -->
   <div class="mobile-header">
     <div class="header-logo">&#127891; EduPanel</div>
     <div class="user-info">
@@ -416,16 +335,13 @@ table.data-table tr:hover td { background:#fafbff; }
     </div>
   </div>
 
-  <!-- BANNER -->
   <div id="bannerContainer" class="banner-container hidden">
     <div class="banner-text" id="bannerText"></div>
     <button class="banner-close" onclick="closeBanner()">&#10005;</button>
   </div>
 
-  <!-- MAIN CONTENT -->
   <div class="main-content" id="mainContent">
 
-    <!-- SUPER ADMIN -->
     <div id="section-superadmin" class="section">
       <div class="page-header">
         <div class="page-title">&#128081; Admin paneli</div>
@@ -434,13 +350,11 @@ table.data-table tr:hover td { background:#fafbff; }
       <div id="superAdminContent"><div class="loading"><div class="spinner"></div>Yuklanmoqda...</div></div>
     </div>
 
-    <!-- DARS JADVALI -->
     <div id="section-dars" class="section active">
       <div class="page-header"><div class="page-title">&#128197; Dars jadvali</div></div>
       <div id="scheduleContent"><div class="loading"><div class="spinner"></div>Yuklanmoqda...</div></div>
     </div>
 
-    <!-- FAYLLAR -->
     <div id="section-fayllar" class="section">
       <div class="page-header"><div class="page-title">&#128193; Fayllar</div></div>
       <div class="card">
@@ -463,7 +377,6 @@ table.data-table tr:hover td { background:#fafbff; }
       </div>
     </div>
 
-    <!-- TESTLAR -->
     <div id="section-testlar" class="section">
       <div class="page-header">
         <div class="page-title">&#128221; Testlar</div>
@@ -475,7 +388,6 @@ table.data-table tr:hover td { background:#fafbff; }
       <div id="testsList"><div class="loading"><div class="spinner"></div>Yuklanmoqda...</div></div>
     </div>
 
-    <!-- NATIJALAR -->
     <div id="section-natijalar" class="section">
       <div class="page-header"><div class="page-title">&#128202; Natijalar</div></div>
       <div class="card">
@@ -497,7 +409,6 @@ table.data-table tr:hover td { background:#fafbff; }
       <div id="resultsContent"></div>
     </div>
 
-    <!-- DAVOMAT -->
     <div id="section-davomat" class="section">
       <div class="page-header"><div class="page-title">&#128203; Davomat</div></div>
       <div class="card">
@@ -511,7 +422,6 @@ table.data-table tr:hover td { background:#fafbff; }
       <div id="attendanceContent"></div>
     </div>
 
-    <!-- HUJJAT (WORD) -->
     <div id="section-hujjat" class="section">
       <div class="word-layout">
         <div class="word-sidebar" id="wordSidebar">
@@ -535,7 +445,6 @@ table.data-table tr:hover td { background:#fafbff; }
       </div>
     </div>
 
-    <!-- PROFIL -->
     <div id="section-profil" class="section">
       <div class="page-header"><div class="page-title">&#128100; Profil</div></div>
       <div class="card">
@@ -550,12 +459,17 @@ table.data-table tr:hover td { background:#fafbff; }
         <button class="btn-primary-sm" onclick="saveProfile()">Saqlash</button>
       </div>
       <div class="card">
-        <div class="card-title">Telegram orqali parolni tiklash</div>
-        <p style="font-size:13px;color:var(--muted);margin:8px 0 14px;">Avval Telegram akkauntingizni ulang. Tasdiqlash kodi faqat shu bot chatiga yuboriladi.</p>
+        <div class="card-title">Telegram</div>
+        <p style="font-size:13px;color:var(--muted);margin:8px 0 14px;">
+          Ilovani Telegram botdagi tugma orqali oching — @username va ID avtomatik saqlanadi. Parol tiklash kodi shu akkauntga yuboriladi.
+        </p>
         <p id="telegramLinkStatus" role="status" style="font-size:13px;margin-bottom:12px;">Telegram holati tekshirilmoqda...</p>
-        <button class="btn-primary-sm" onclick="startTelegramLink()">Telegram'ni ulash</button>
-        <a id="telegramLinkUrl" class="btn-primary-sm hidden" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;margin-left:8px;">Botda tasdiqlash</a>
-        <button class="btn-primary-sm" style="margin-left:8px;" onclick="refreshTelegramLinkStatus()">Holatni yangilash</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-primary-sm hidden" id="tgAutoLinkBtn" onclick="linkTelegramFromWebApp(false)">Telegram akkauntimni ulash</button>
+          <button class="btn-primary-sm" onclick="startTelegramLink()">Bot orqali ulash (havola)</button>
+          <button class="btn-secondary-sm" onclick="refreshTelegramLinkStatus()">Holatni yangilash</button>
+        </div>
+        <a id="telegramLinkUrl" class="btn-primary-sm hidden" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;margin-top:10px;">Botda tasdiqlash</a>
       </div>
       <div class="card">
         <div class="card-title">Parolni o'zgartirish</div>
@@ -568,7 +482,6 @@ table.data-table tr:hover td { background:#fafbff; }
 
   </div>
 
-  <!-- BOTTOM NAV -->
   <div class="bottom-nav">
     <button class="nav-item-bottom super-admin-bottom hidden" id="mobile-nav-superadmin" onclick="showSection('superadmin')"><span class="icon">&#128081;</span><span>Admin</span></button>
     <button class="nav-item-bottom active" id="mobile-nav-dars" onclick="showSection('dars')"><span class="icon">&#128197;</span><span>Dars</span></button>
@@ -666,62 +579,61 @@ table.data-table tr:hover td { background:#fafbff; }
 </div>
 
 <script>
-// Apps Script RPC transport for the GitHub Pages build.
+// ================================================================
+// Apps Script RPC transport
+// ================================================================
+var API_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxIHG9UQG8vIQ64mlpoPkbPoS81k-cNgvK9vDHocz-gBMrib5bNWucqlo2c2CP15FXunQ/exec?teacherApi=1';
+
 (function installTeacherApiBridge() {
-  var endpoint = 'https://script.google.com/macros/s/AKfycbxIHG9UQG8vIQ64mlpoPkbPoS81k-cNgvK9vDHocz-gBMrib5bNWucqlo2c2CP15FXunQ/exec?teacherApi=1';
   var sequence = 0;
   var sessionToken = null;
 
   function makeRunner(success, failure, userObject) {
     return new Proxy({}, {
-      get: function(_target, property) {
-        if (property === 'withSuccessHandler') return function(handler) { return makeRunner(handler, failure, userObject); };
-        if (property === 'withFailureHandler') return function(handler) { return makeRunner(success, handler, userObject); };
-        if (property === 'withUserObject') return function(value) { return makeRunner(success, failure, value); };
+      get: function(_t, property) {
+        if (property === 'withSuccessHandler') return function(h) { return makeRunner(h, failure, userObject); };
+        if (property === 'withFailureHandler') return function(h) { return makeRunner(success, h, userObject); };
+        if (property === 'withUserObject') return function(v) { return makeRunner(success, failure, v); };
         if (typeof property !== 'string') return undefined;
 
         return function() {
           var args = Array.prototype.slice.call(arguments);
           var requestId = 'teacher_' + (++sequence) + '_' + Date.now();
-          var frame = document.createElement('iframe');
-          var form = document.createElement('form');
           var frameName = 'teacher_api_' + requestId;
+
+          var frame = document.createElement('iframe');
           frame.name = frameName;
           frame.style.display = 'none';
           frame.setAttribute('aria-hidden', 'true');
+
+          var form = document.createElement('form');
           form.method = 'POST';
-          form.action = endpoint;
+          form.action = API_ENDPOINT;
           form.target = frameName;
           form.style.display = 'none';
 
           var field = document.createElement('input');
           field.type = 'hidden';
           field.name = 'request';
-          field.value = JSON.stringify({
-            requestId: requestId,
-            method: property,
-            args: args,
-            sessionToken: sessionToken
-          });
+          field.value = JSON.stringify({ requestId: requestId, method: property, args: args, sessionToken: sessionToken });
           form.appendChild(field);
 
-          var timeout = setTimeout(function() {
+          function cleanup() {
             window.removeEventListener('message', onMessage);
+            clearTimeout(timer);
             frame.remove();
             form.remove();
+          }
+
+          var timer = setTimeout(function() {
+            cleanup();
             if (failure) failure({ message: 'Server bilan aloqa vaqti tugadi.' }, userObject);
           }, 45000);
 
           function onMessage(event) {
-            // Apps Script javobni ichma-ich iframe'dan yuboradi, shuning uchun event.source
-            // frame.contentWindow'ga teng bo'lmaydi. Manba domeni va requestId tekshiriladi.
             if (!/^https:\/\/([a-z0-9-]+\.)*(script\.google\.com|googleusercontent\.com)$/i.test(event.origin)) return;
             if (!event.data || event.data.requestId !== requestId) return;
-            clearTimeout(timeout);
-            window.removeEventListener('message', onMessage);
-            frame.remove();
-            form.remove();
-
+            cleanup();
             if (event.data.ok) {
               var result = event.data.result;
               if (property === 'checkLogin' && result && result.success) sessionToken = result.sessionToken;
@@ -746,6 +658,16 @@ table.data-table tr:hover td { background:#fafbff; }
 })();
 
 // ================================================================
+// TELEGRAM WEBAPP
+// ================================================================
+var tgWebApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+var tgInitData = '';
+if (tgWebApp) {
+  try { tgWebApp.ready(); tgWebApp.expand(); } catch (e) {}
+  tgInitData = tgWebApp.initData || '';
+}
+
+// ================================================================
 // GLOBAL
 // ================================================================
 var currentAdmin = "";
@@ -761,7 +683,7 @@ var selectedFile = null;
 var questionCount = 0;
 
 // ================================================================
-// SIDEBAR TOGGLE
+// SIDEBAR
 // ================================================================
 function toggleSidebar() {
   var sidebar = document.getElementById('sidebar');
@@ -769,18 +691,14 @@ function toggleSidebar() {
   var menuBtn = document.getElementById('menuToggleBtn');
   var overlay = document.getElementById('sidebarOverlay');
   if (!sidebar) return;
-
   var isMobile = window.innerWidth < 1024;
   var isCollapsed = sidebar.classList.contains('collapsed');
-
   if (isCollapsed) {
-    // OCHISH
     sidebar.classList.remove('collapsed');
     mainContent.classList.remove('full-width');
     menuBtn.classList.add('with-sidebar');
     if (isMobile) overlay.classList.add('active');
   } else {
-    // YOPISH
     sidebar.classList.add('collapsed');
     mainContent.classList.add('full-width');
     menuBtn.classList.remove('with-sidebar');
@@ -789,20 +707,15 @@ function toggleSidebar() {
 }
 window.toggleSidebar = toggleSidebar;
 
-// Sahifa yuklanganda holatni tiklash
 function initSidebarState() {
   var sidebar = document.getElementById('sidebar');
   var mainContent = document.getElementById('mainContent');
   var menuBtn = document.getElementById('menuToggleBtn');
-  var isMobile = window.innerWidth < 1024;
-
-  if (isMobile) {
-    // Mobil: default yopiq
+  if (window.innerWidth < 1024) {
     sidebar.classList.add('collapsed');
     mainContent.classList.add('full-width');
     menuBtn.classList.remove('with-sidebar');
   } else {
-    // Desktop: default ochiq
     sidebar.classList.remove('collapsed');
     mainContent.classList.remove('full-width');
     menuBtn.classList.add('with-sidebar');
@@ -810,13 +723,8 @@ function initSidebarState() {
 }
 
 window.addEventListener('resize', function() {
-  var sidebar = document.getElementById('sidebar');
-  var mainContent = document.getElementById('mainContent');
-  var menuBtn = document.getElementById('menuToggleBtn');
-  var overlay = document.getElementById('sidebarOverlay');
-  var isMobile = window.innerWidth < 1024;
-
-  if (isMobile) {
+  if (window.innerWidth < 1024) {
+    var overlay = document.getElementById('sidebarOverlay');
     if (overlay) overlay.classList.remove('active');
   }
 });
@@ -851,21 +759,19 @@ function requestPasswordResetCode() {
   var loginName = document.getElementById('resetLogin').value.trim();
   var button = document.getElementById('requestResetCodeBtn');
   var message = document.getElementById('passwordResetMessage');
-  if (!loginName) {
-    message.textContent = 'Loginni kiriting.';
-    return;
-  }
+  if (!loginName) { message.textContent = 'Loginni kiriting.'; return; }
   button.disabled = true;
   message.textContent = 'So‘rov yuborilmoqda...';
   google.script.run
     .withSuccessHandler(function(res) {
       button.disabled = false;
+      if (res && res.success === false) { message.textContent = res.message; return; }
       document.getElementById('passwordResetVerify').classList.remove('hidden');
-      message.textContent = (res && res.message) || 'Agar Telegram bog‘langan bo‘lsa, kod yuborildi.';
+      message.textContent = (res && res.message) || 'Kod yuborildi.';
     })
-    .withFailureHandler(function() {
+    .withFailureHandler(function(err) {
       button.disabled = false;
-      message.textContent = 'So‘rov bajarilmadi. Keyinroq urinib ko‘ring.';
+      message.textContent = 'So‘rov bajarilmadi: ' + ((err && err.message) || '');
     })
     .beginPasswordReset(loginName);
 }
@@ -876,18 +782,9 @@ function completePasswordResetFlow() {
   var newPassword = document.getElementById('resetNewPassword').value;
   var confirmPassword = document.getElementById('resetConfirmPassword').value;
   var message = document.getElementById('passwordResetMessage');
-  if (!code || !newPassword || !confirmPassword) {
-    message.textContent = 'Barcha maydonlarni to‘ldiring.';
-    return;
-  }
-  if (newPassword.length < 8) {
-    message.textContent = 'Yangi parol kamida 8 belgidan iborat bo‘lsin.';
-    return;
-  }
-  if (newPassword !== confirmPassword) {
-    message.textContent = 'Yangi parollar mos emas.';
-    return;
-  }
+  if (!code || !newPassword || !confirmPassword) { message.textContent = 'Barcha maydonlarni to‘ldiring.'; return; }
+  if (newPassword.length < 8) { message.textContent = 'Yangi parol kamida 8 belgidan iborat bo‘lsin.'; return; }
+  if (newPassword !== confirmPassword) { message.textContent = 'Yangi parollar mos emas.'; return; }
   google.script.run
     .withSuccessHandler(function(res) {
       message.textContent = (res && res.message) || 'Parolni tiklash yakunlandi.';
@@ -896,9 +793,7 @@ function completePasswordResetFlow() {
         document.getElementById('pass').value = '';
       }
     })
-    .withFailureHandler(function() {
-      message.textContent = 'Parolni tiklash amalga oshmadi.';
-    })
+    .withFailureHandler(function(err) { message.textContent = 'Xato: ' + ((err && err.message) || ''); })
     .completePasswordReset(loginName, code, newPassword);
 }
 
@@ -908,6 +803,7 @@ function register() {
   if (!u || !p) return alert("Login va parolni to'ldiring!");
   google.script.run
     .withSuccessHandler(function(res) { alert(res); toggleAuth(false); })
+    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
     .registerUser(u, p);
 }
 
@@ -940,6 +836,7 @@ function login() {
       loadAllowedSections(function() {
         setTimeout(function() { autoLoadAllSections(); }, 300);
       });
+      linkTelegramFromWebApp(true);
     })
     .withFailureHandler(function(err) {
       alert("Kirib bo'lmadi: " + ((err && err.message) || "server javob bermadi."));
@@ -954,9 +851,11 @@ function logout() {
 // ================================================================
 // SECTIONS
 // ================================================================
+var ALL_SECTION_KEYS = ['dars', 'fayllar', 'testlar', 'natijalar', 'davomat', 'hujjat', 'profil'];
+
 function loadAllowedSections(callback) {
   if (isSuperAdmin) {
-    allowedSections = ['superadmin', 'dars', 'fayllar', 'testlar', 'natijalar', 'davomat', 'hujjat', 'profil'];
+    allowedSections = ['superadmin'].concat(ALL_SECTION_KEYS);
     blockedSections = [];
     applySectionVisibility();
     if (callback) callback();
@@ -968,14 +867,14 @@ function loadAllowedSections(callback) {
         allowedSections = res.sections || [];
         blockedSections = res.blocked || [];
       } else {
-        allowedSections = ['dars', 'fayllar', 'testlar', 'natijalar', 'davomat', 'hujjat', 'profil'];
+        allowedSections = ALL_SECTION_KEYS.slice();
         blockedSections = [];
       }
       applySectionVisibility();
       if (callback) callback();
     })
     .withFailureHandler(function() {
-      allowedSections = ['dars', 'fayllar', 'testlar', 'natijalar', 'davomat', 'hujjat', 'profil'];
+      allowedSections = ALL_SECTION_KEYS.slice();
       blockedSections = [];
       applySectionVisibility();
       if (callback) callback();
@@ -984,8 +883,6 @@ function loadAllowedSections(callback) {
 }
 
 function applySectionVisibility() {
-  var keys = ['dars', 'fayllar', 'testlar', 'natijalar', 'davomat', 'hujjat', 'profil'];
-
   if (isSuperAdmin) {
     document.getElementById('superAdminNavWrap').classList.remove('hidden');
     var mSup = document.getElementById('mobile-nav-superadmin');
@@ -996,17 +893,12 @@ function applySectionVisibility() {
     if (mSup2) mSup2.classList.add('hidden');
   }
 
-  keys.forEach(function(sec) {
+  ALL_SECTION_KEYS.forEach(function(sec) {
     var isBlocked = blockedSections.indexOf(sec) > -1;
     var navWrap = document.getElementById('navWrap-' + sec);
     var mNav = document.getElementById('mobile-nav-' + sec);
-    if (isBlocked) {
-      if (navWrap) navWrap.classList.add('hidden');
-      if (mNav) mNav.classList.add('hidden');
-    } else {
-      if (navWrap) navWrap.classList.remove('hidden');
-      if (mNav) mNav.classList.remove('hidden');
-    }
+    if (navWrap) navWrap.classList.toggle('hidden', isBlocked);
+    if (mNav) mNav.classList.toggle('hidden', isBlocked);
   });
 
   var currentActive = document.querySelector('.section.active');
@@ -1017,8 +909,10 @@ function applySectionVisibility() {
     if (isActiveBlocked || isSuperNotAdmin) {
       var firstVisible = null;
       if (isSuperAdmin) firstVisible = 'superadmin';
-      else for (var i = 0; i < keys.length; i++) {
-        if (blockedSections.indexOf(keys[i]) === -1) { firstVisible = keys[i]; break; }
+      else {
+        for (var i = 0; i < ALL_SECTION_KEYS.length; i++) {
+          if (blockedSections.indexOf(ALL_SECTION_KEYS[i]) === -1) { firstVisible = ALL_SECTION_KEYS[i]; break; }
+        }
       }
       if (firstVisible) setTimeout(function() { showSection(firstVisible); }, 100);
     }
@@ -1026,7 +920,7 @@ function applySectionVisibility() {
 }
 
 function autoLoadAllSections() {
-  ['dars', 'fayllar', 'testlar', 'natijalar', 'davomat', 'hujjat', 'profil'].forEach(function(sec) {
+  ALL_SECTION_KEYS.forEach(function(sec) {
     if (blockedSections.indexOf(sec) > -1) return;
     loadSectionIfNeeded(sec);
   });
@@ -1085,7 +979,6 @@ function showSection(section) {
   var mNav = document.getElementById('mobile-nav-' + section);
   if (mNav) mNav.classList.add('active');
 
-  // Mobil versiyada bo'lim tanlanganidan keyin sidebar avtomatik yopiladi
   if (window.innerWidth < 1024) {
     var sidebar = document.getElementById('sidebar');
     var overlay = document.getElementById('sidebarOverlay');
@@ -1104,7 +997,7 @@ function showSection(section) {
 }
 
 // ================================================================
-// REFRESH
+// REFRESH / TOAST
 // ================================================================
 function showToast(message, type) {
   var old = document.querySelector('.toast-notification');
@@ -1124,8 +1017,7 @@ function showToast(message, type) {
 
 function getCurrentSection() {
   var activeEl = document.querySelector('.section.active');
-  if (!activeEl) return null;
-  return activeEl.id.replace('section-', '');
+  return activeEl ? activeEl.id.replace('section-', '') : null;
 }
 
 function refreshCurrentSection() {
@@ -1144,7 +1036,6 @@ function refreshCurrentSection() {
 document.addEventListener('keydown', function(e) {
   if ((e.ctrlKey || e.metaKey) && e.key === 'r') { e.preventDefault(); refreshCurrentSection(); }
   if (e.key === 'F5') { e.preventDefault(); refreshCurrentSection(); }
-  // Ctrl+B — sidebar toggle
   if ((e.ctrlKey || e.metaKey) && e.key === 'b') { e.preventDefault(); toggleSidebar(); }
 });
 
@@ -1152,14 +1043,15 @@ document.addEventListener('keydown', function(e) {
 // HELPERS
 // ================================================================
 function escapeHtml(s) {
-  if (!s) return '';
+  if (s === null || s === undefined) return '';
   return String(s).replace(/[&<>"']/g, function(m) {
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
   });
 }
 
 function escapeJs(s) {
-  return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
 }
 
 // ================================================================
@@ -1182,15 +1074,14 @@ function loadSchedule() {
       });
       var html = '';
       Object.keys(byDay).forEach(function(day) {
-        html += '<div class="schedule-day">';
-        html += '<div class="schedule-day-title">' + escapeHtml(day) + '</div>';
+        html += '<div class="schedule-day"><div class="schedule-day-title">' + escapeHtml(day) + '</div>';
         byDay[day].forEach(function(l) {
-          html += '<div class="lesson-item">';
-          html += '<div class="lesson-time">' + escapeHtml(l.time) + '</div>';
-          html += '<div class="lesson-info">';
-          html += '<div class="lesson-subject">' + escapeHtml(l.subject) + '</div>';
-          html += '<div class="lesson-group">Guruh: ' + escapeHtml(l.group) + '</div>';
-          html += '</div></div>';
+          html += '<div class="lesson-item">' +
+            '<div class="lesson-time">' + escapeHtml(l.time) + '</div>' +
+            '<div class="lesson-info">' +
+              '<div class="lesson-subject">' + escapeHtml(l.subject) + '</div>' +
+              '<div class="lesson-group">Guruh: ' + escapeHtml(l.group) + '</div>' +
+            '</div></div>';
         });
         html += '</div>';
       });
@@ -1220,6 +1111,7 @@ function uploadSelectedFile() {
   var btn = document.getElementById('uploadBtn');
   btn.disabled = true;
   btn.innerText = 'Yuklanmoqda...';
+  var file = selectedFile;
   var reader = new FileReader();
   reader.onload = function(e) {
     var base64 = e.target.result.split(',')[1];
@@ -1243,11 +1135,11 @@ function uploadSelectedFile() {
       .uploadFile({
         subject: subject,
         adminName: currentAdmin,
-        mimeType: selectedFile.type || 'application/octet-stream',
+        mimeType: file.type || 'application/octet-stream',
         data: base64
       });
   };
-  reader.readAsDataURL(selectedFile);
+  reader.readAsDataURL(file);
 }
 
 function loadFiles() {
@@ -1261,16 +1153,16 @@ function loadFiles() {
       }
       var html = '';
       files.forEach(function(f) {
-        html += '<div class="list-item">';
-        html += '<div style="font-size:1.5rem;">&#128196;</div>';
-        html += '<div class="list-item-info">';
-        html += '<div class="list-item-title">' + escapeHtml(f.fileName) + '</div>';
-        html += '<div class="list-item-sub">Fan: ' + escapeHtml(f.subject) + '</div>';
-        html += '</div>';
-        html += '<div class="list-item-actions">';
-        html += '<button class="btn-icon" onclick="window.open(\'https://drive.google.com/file/d/' + f.fileId + '/view\',\'_blank\')">Ochish</button>';
-        html += '<button class="btn-icon danger" onclick="deleteMyFile(\'' + f.fileId + '\')">O\'chirish</button>';
-        html += '</div></div>';
+        html += '<div class="list-item">' +
+          '<div style="font-size:1.5rem;">&#128196;</div>' +
+          '<div class="list-item-info">' +
+            '<div class="list-item-title">' + escapeHtml(f.fileName) + '</div>' +
+            '<div class="list-item-sub">Fan: ' + escapeHtml(f.subject) + '</div>' +
+          '</div>' +
+          '<div class="list-item-actions">' +
+            '<button class="btn-icon" onclick="window.open(\'https://drive.google.com/file/d/' + escapeJs(f.fileId) + '/view\',\'_blank\')">Ochish</button>' +
+            '<button class="btn-icon danger" onclick="deleteMyFile(\'' + escapeJs(f.fileId) + '\')">O\'chirish</button>' +
+          '</div></div>';
       });
       el.innerHTML = html;
     })
@@ -1284,7 +1176,8 @@ function deleteMyFile(fileId) {
   if (!confirm("Faylni o'chirishni tasdiqlaysizmi?")) return;
   google.script.run
     .withSuccessHandler(function(res) { alert(res); loadFiles(); })
-    .deleteFile(fileId);
+    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
+    .deleteFile(fileId, currentAdmin);
 }
 
 // ================================================================
@@ -1302,16 +1195,16 @@ function loadTestsList() {
       var html = '';
       tests.forEach(function(t) {
         var tEsc = escapeJs(t.title);
-        html += '<div class="list-item">';
-        html += '<div style="font-size:1.5rem;">&#128221;</div>';
-        html += '<div class="list-item-info">';
-        html += '<div class="list-item-title">' + escapeHtml(t.title) + '</div>';
-        html += '<div class="list-item-sub">' + t.count + ' ta savol</div>';
-        html += '</div>';
-        html += '<div class="list-item-actions">';
-        html += '<button class="btn-icon" onclick="viewTest(\'' + tEsc + '\')">&#128065; Ko\'rish</button>';
-        html += '<button class="btn-icon danger" onclick="deleteMyTest(\'' + t.sheetName + '\',\'' + tEsc + '\')">&#128465; O\'chirish</button>';
-        html += '</div></div>';
+        html += '<div class="list-item">' +
+          '<div style="font-size:1.5rem;">&#128221;</div>' +
+          '<div class="list-item-info">' +
+            '<div class="list-item-title">' + escapeHtml(t.title) + '</div>' +
+            '<div class="list-item-sub">' + t.count + ' ta savol</div>' +
+          '</div>' +
+          '<div class="list-item-actions">' +
+            '<button class="btn-icon" onclick="viewTest(\'' + tEsc + '\')">&#128065; Ko\'rish</button>' +
+            '<button class="btn-icon danger" onclick="deleteMyTest(\'' + escapeJs(t.sheetName) + '\',\'' + tEsc + '\')">&#128465; O\'chirish</button>' +
+          '</div></div>';
       });
       el.innerHTML = html;
     })
@@ -1370,18 +1263,12 @@ function saveNewTest() {
     var qText = qEl.querySelector('.q-text').value.trim();
     if (!qText) { hasError = true; return; }
     var opts = {};
-    qEl.querySelectorAll('.q-opt').forEach(function(inp) {
-      opts[inp.dataset.letter] = inp.value.trim();
-    });
+    qEl.querySelectorAll('.q-opt').forEach(function(inp) { opts[inp.dataset.letter] = inp.value.trim(); });
     var correctRadio = qEl.querySelector('input[type=radio]:checked');
-    var correct = correctRadio ? parseInt(correctRadio.value) : 1;
     questions.push({
       question: qText,
-      a: opts.a || '-',
-      b: opts.b || '-',
-      c: opts.c || '-',
-      d: opts.d || '-',
-      correct: correct
+      a: opts.a || '-', b: opts.b || '-', c: opts.c || '-', d: opts.d || '-',
+      correct: correctRadio ? parseInt(correctRadio.value, 10) : 1
     });
   });
   if (hasError) return alert("Barcha savollarni to'ldiring!");
@@ -1391,6 +1278,7 @@ function saveNewTest() {
       closeNewTestModal();
       loadTestsList();
     })
+    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
     .saveTest({ adminName: currentAdmin, title: title, questions: questions });
 }
 
@@ -1405,7 +1293,7 @@ function viewTest(title) {
         html += '<div class="question-text">' + (i + 1) + '. ' + escapeHtml(q.question) + '</div>';
         html += '<div class="option-row">';
         ['a','b','c','d'].forEach(function(letter, idx) {
-          var isCorrect = (q.correct == (idx + 1));
+          var isCorrect = (String(q.correct) === String(idx + 1));
           html += '<div class="option-input" style="padding:6px 10px; background:' + (isCorrect ? '#d4f5e3' : '#f8f9ff') + '; border-radius:6px;">';
           html += '<strong style="color:' + (isCorrect ? '#0d8043' : '#666') + ';">' + String.fromCharCode(65 + idx) + ')</strong> ';
           html += '<span style="font-size:0.85rem;">' + escapeHtml(q[letter] || '-') + '</span>';
@@ -1417,6 +1305,7 @@ function viewTest(title) {
       document.getElementById('viewTestContent').innerHTML = html;
       document.getElementById('viewTestModal').classList.remove('hidden');
     })
+    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
     .getTestData(currentAdmin, title);
 }
 
@@ -1451,20 +1340,20 @@ function importTestFromFile() {
   if (!fileInput.files.length) return alert("Faylni tanlang!");
   var reader = new FileReader();
   reader.onload = function(e) {
-    var text = e.target.result;
     google.script.run
       .withSuccessHandler(function(res) {
-        if (!res || !res.success) { alert(res.message || "Xato"); return; }
-        var questions = res.questions;
+        if (!res || !res.success) { alert((res && res.message) || "Xato"); return; }
         google.script.run
           .withSuccessHandler(function(saveRes) {
             alert(saveRes);
             closeImportTestModal();
             loadTestsList();
           })
-          .saveTest({ adminName: currentAdmin, title: title, questions: questions });
+          .withFailureHandler(function(err) { alert("Xato: " + err.message); })
+          .saveTest({ adminName: currentAdmin, title: title, questions: res.questions });
       })
-      .extractQuestionsFromFile({ data: text });
+      .withFailureHandler(function(err) { alert("Xato: " + err.message); })
+      .extractQuestionsFromFile({ data: e.target.result });
   };
   reader.readAsText(fileInput.files[0]);
 }
@@ -1475,12 +1364,11 @@ function importTestFromFile() {
 function loadGroupsList() {
   google.script.run
     .withSuccessHandler(function(groups) {
-      var sel = document.getElementById('resultGroup');
       var html = '<option value="">Guruhni tanlang</option>';
       (groups || []).forEach(function(g) {
         html += '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
       });
-      sel.innerHTML = html;
+      document.getElementById('resultGroup').innerHTML = html;
     })
     .getGroups(currentAdmin);
 }
@@ -1488,9 +1376,9 @@ function loadGroupsList() {
 function loadResultSubjects() {
   var group = document.getElementById('resultGroup').value;
   var sel = document.getElementById('resultSubject');
+  document.getElementById('resultsContent').innerHTML = '';
   if (!group) {
     sel.innerHTML = '<option value="">Fan tanlang</option>';
-    document.getElementById('resultsContent').innerHTML = '';
     return;
   }
   google.script.run
@@ -1500,7 +1388,6 @@ function loadResultSubjects() {
         html += '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>';
       });
       sel.innerHTML = html;
-      document.getElementById('resultsContent').innerHTML = '';
     })
     .getGroupSubjects(currentAdmin, group);
 }
@@ -1523,17 +1410,17 @@ function loadResults() {
       results.forEach(function(r, i) {
         var nameEsc = escapeJs(r.name);
         var statusBadge = r.status ? '<span class="badge badge-primary">' + escapeHtml(r.status) + '</span>' : '-';
-        html += '<tr>';
-        html += '<td>' + (i + 1) + '</td>';
-        html += '<td>' + escapeHtml(r.name) + '</td>';
-        html += '<td>' + r.correct + '</td>';
-        html += '<td>' + r.wrong + '</td>';
-        html += '<td><strong>' + r.grade + '</strong></td>';
-        html += '<td>' + statusBadge + '</td>';
-        html += '<td style="white-space:nowrap;">';
-        html += '<button class="btn-icon" onclick="changeStudentStatus(\'' + nameEsc + '\',\'' + escapeJs(group) + '\',\'' + escapeJs(subject) + '\')">&#9998;</button> ';
-        html += '<button class="btn-icon danger" onclick="deleteResult(\'' + nameEsc + '\',\'' + escapeJs(group) + '\',\'' + escapeJs(subject) + '\')">&#128465;</button>';
-        html += '</td></tr>';
+        html += '<tr>' +
+          '<td>' + (i + 1) + '</td>' +
+          '<td>' + escapeHtml(r.name) + '</td>' +
+          '<td>' + r.correct + '</td>' +
+          '<td>' + r.wrong + '</td>' +
+          '<td><strong>' + r.grade + '</strong></td>' +
+          '<td>' + statusBadge + '</td>' +
+          '<td style="white-space:nowrap;">' +
+            '<button class="btn-icon" onclick="changeStudentStatus(\'' + nameEsc + '\',\'' + escapeJs(group) + '\',\'' + escapeJs(subject) + '\')">&#9998;</button> ' +
+            '<button class="btn-icon danger" onclick="deleteResult(\'' + nameEsc + '\',\'' + escapeJs(group) + '\',\'' + escapeJs(subject) + '\')">&#128465;</button>' +
+          '</td></tr>';
       });
       html += '</tbody></table></div></div>';
       el.innerHTML = html;
@@ -1552,6 +1439,7 @@ function changeStudentStatus(studentName, group, subject) {
       if (res && res.success) { showToast("Holat yangilandi", 'success'); loadResults(); }
       else showToast((res && res.message) || "Xato", 'error');
     })
+    .withFailureHandler(function(err) { showToast("Xato: " + err.message, 'error'); })
     .updateStudentStatus(currentAdmin, studentName, group, subject, newStatus);
 }
 
@@ -1562,6 +1450,7 @@ function deleteResult(studentName, group, subject) {
       if (res && res.success) { showToast("Natija o'chirildi", 'success'); loadResults(); }
       else showToast((res && res.message) || "Xato", 'error');
     })
+    .withFailureHandler(function(err) { showToast("Xato: " + err.message, 'error'); })
     .deleteSingleResult(currentAdmin, studentName, group, subject);
 }
 
@@ -1571,12 +1460,11 @@ function deleteResult(studentName, group, subject) {
 function loadAttendanceGroups() {
   google.script.run
     .withSuccessHandler(function(groups) {
-      var sel = document.getElementById('attendanceGroup');
       var html = '<option value="">Guruhni tanlang</option>';
       (groups || []).forEach(function(g) {
         html += '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
       });
-      sel.innerHTML = html;
+      document.getElementById('attendanceGroup').innerHTML = html;
     })
     .getGroupsFromStudents(currentAdmin);
 }
@@ -1596,13 +1484,13 @@ function loadAttendance() {
       res.students.forEach(function(s) {
         var fullEsc = escapeJs(s.fullName);
         var groupEsc = escapeJs(res.group);
-        html += '<div class="student-item">';
-        html += '<div class="student-name">' + escapeHtml(s.fullName) + '</div>';
-        html += '<div class="attendance-btns">';
-        html += '<button class="att-btn present' + (s.holat === 'Bor' ? ' active' : '') + '" onclick="markAttendance(\'' + groupEsc + '\',\'' + fullEsc + '\',\'Bor\')">Bor</button>';
-        html += '<button class="att-btn late' + (s.holat === 'Kech' ? ' active' : '') + '" onclick="markAttendance(\'' + groupEsc + '\',\'' + fullEsc + '\',\'Kech\')">Kech</button>';
-        html += '<button class="att-btn absent' + (s.holat === 'Yoq' ? ' active' : '') + '" onclick="markAttendance(\'' + groupEsc + '\',\'' + fullEsc + '\',\'Yoq\')">Yoq</button>';
-        html += '</div></div>';
+        html += '<div class="student-item">' +
+          '<div class="student-name">' + escapeHtml(s.fullName) + '</div>' +
+          '<div class="attendance-btns">' +
+            '<button class="att-btn present' + (s.holat === 'Bor' ? ' active' : '') + '" onclick="markAttendance(\'' + groupEsc + '\',\'' + fullEsc + '\',\'Bor\')">Bor</button>' +
+            '<button class="att-btn late' + (s.holat === 'Kech' ? ' active' : '') + '" onclick="markAttendance(\'' + groupEsc + '\',\'' + fullEsc + '\',\'Kech\')">Kech</button>' +
+            '<button class="att-btn absent' + (s.holat === 'Yoq' ? ' active' : '') + '" onclick="markAttendance(\'' + groupEsc + '\',\'' + fullEsc + '\',\'Yoq\')">Yoq</button>' +
+          '</div></div>';
       });
       html += '</div>';
       el.innerHTML = html;
@@ -1619,6 +1507,7 @@ function markAttendance(group, fullName, status) {
       if (res && res.success) { showToast(res.message, 'success'); loadAttendance(); }
       else showToast((res && res.message) || "Xato", 'error');
     })
+    .withFailureHandler(function(err) { showToast("Xato: " + err.message, 'error'); })
     .saveAttendanceToSheet(currentAdmin, group, fullName, status);
 }
 
@@ -1638,7 +1527,6 @@ function startTelegramLink() {
   var status = document.getElementById('telegramLinkStatus');
   var link = document.getElementById('telegramLinkUrl');
   status.textContent = 'Bog‘lash havolasi tayyorlanmoqda...';
-  link.classList.add('hidden');
   link.style.display = 'none';
   google.script.run
     .withSuccessHandler(function(res) {
@@ -1647,28 +1535,45 @@ function startTelegramLink() {
         return;
       }
       link.href = res.url;
-      link.classList.remove('hidden');
       link.style.display = 'inline-flex';
       status.textContent = 'Havola 10 daqiqa amal qiladi. Botda /start bilan tasdiqlang.';
     })
-    .withFailureHandler(function() {
-      status.textContent = 'Telegram bilan aloqa bo‘lmadi. Keyinroq urinib ko‘ring.';
+    .withFailureHandler(function(err) {
+      status.textContent = 'Telegram bilan aloqa bo‘lmadi: ' + err.message;
     })
     .createTelegramLink(currentAdmin);
+}
+
+function linkTelegramFromWebApp(silent) {
+  if (!tgInitData || !currentAdmin || isSuperAdmin) {
+    if (!silent && !tgInitData) showToast("Bu tugma faqat Telegram botidan ochilganda ishlaydi", 'error');
+    return;
+  }
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.success) showToast((res.message || 'Telegram ulandi'), 'success');
+      else if (!silent) showToast((res && res.message) || 'Telegram ulanmadi', 'error');
+      refreshTelegramLinkStatus();
+    })
+    .withFailureHandler(function(err) {
+      if (!silent) showToast('Telegram ulanmadi: ' + err.message, 'error');
+    })
+    .saveTelegramFromWebApp(currentAdmin, tgInitData);
 }
 
 function refreshTelegramLinkStatus() {
   if (!currentAdmin) return;
   var status = document.getElementById('telegramLinkStatus');
+  var autoBtn = document.getElementById('tgAutoLinkBtn');
+  if (autoBtn) autoBtn.classList.toggle('hidden', !tgInitData || isSuperAdmin);
   google.script.run
     .withSuccessHandler(function(res) {
-      if (!res || !res.success) {
-        status.textContent = 'Telegram hali ulanmagan. Profilingizdan ulashing.';
-        return;
+      if (!res || !res.success) { status.textContent = 'Telegram holatini aniqlab bo‘lmadi.'; return; }
+      if (res.linked) {
+        status.textContent = 'Ulangan: ' + (res.username || 'Telegram akkaunti') + ' (ID: ' + (res.chatId || '-') + ')';
+      } else {
+        status.textContent = 'Telegram hali ulanmagan.';
       }
-      status.textContent = res.linked
-        ? 'Ulangan: ' + (res.username || 'Telegram akkaunti')
-        : 'Telegram hali ulanmagan. Profilingizdan ulashing.';
     })
     .withFailureHandler(function() {
       status.textContent = 'Telegram ulanish holatini tekshirib bo‘lmadi.';
@@ -1680,6 +1585,7 @@ function saveProfile() {
   var name = document.getElementById('profileFullName').value.trim();
   google.script.run
     .withSuccessHandler(function(res) { alert(res.message); })
+    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
     .saveProfileName(currentAdmin, name);
 }
 
@@ -1699,6 +1605,7 @@ function changeMyPassword() {
         document.getElementById('confirmPassInput').value = '';
       }
     })
+    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
     .changePassword(currentAdmin, oldP, newP);
 }
 
@@ -1714,28 +1621,26 @@ function loadSuperAdmin() {
         el.innerHTML = '<div class="empty"><div style="color:var(--danger)">Xato yuklashda</div></div>';
         return;
       }
-      var html = '<div class="stats-grid">';
-      html += '<div class="stat-card"><div class="stat-value">' + res.totalAdmins + '</div><div class="stat-label">Adminlar</div></div>';
-      html += '<div class="stat-card"><div class="stat-value">' + res.totalSections + '</div><div class="stat-label">Bo\'limlar</div></div>';
-      html += '</div>';
+      var html = '<div class="stats-grid">' +
+        '<div class="stat-card"><div class="stat-value">' + res.totalAdmins + '</div><div class="stat-label">Adminlar</div></div>' +
+        '<div class="stat-card"><div class="stat-value">' + res.totalSections + '</div><div class="stat-label">Bo\'limlar</div></div>' +
+        '</div>';
 
       if (!res.admins || res.admins.length === 0) {
         html += '<div class="empty"><div class="empty-icon">&#128081;</div><div>Adminlar yo\'q</div></div>';
       } else {
         res.admins.forEach(function(a) {
           var loginEsc = escapeJs(a.login);
-          html += '<div class="admin-card">';
-          html += '<div class="admin-card-header">';
-          html += '<div><div class="admin-card-name">' + escapeHtml(a.fullName || a.login) + '</div>';
-          html += '<div class="admin-card-login">Login: ' + escapeHtml(a.login) + '</div></div>';
-          html += '<div><button class="btn-icon danger" onclick="deleteAdmin(\'' + loginEsc + '\')">O\'chirish</button></div>';
-          html += '</div>';
-          html += '<div class="admin-sections">';
+          html += '<div class="admin-card">' +
+            '<div class="admin-card-header">' +
+              '<div><div class="admin-card-name">' + escapeHtml(a.fullName || a.login) + '</div>' +
+              '<div class="admin-card-login">Login: ' + escapeHtml(a.login) + '</div></div>' +
+              '<div><button class="btn-icon danger" onclick="deleteAdmin(\'' + loginEsc + '\')">O\'chirish</button></div>' +
+            '</div><div class="admin-sections">';
           ['dars', 'fayllar', 'testlar', 'natijalar', 'davomat', 'profil'].forEach(function(sec) {
             var blocked = a.blocked.indexOf(sec) > -1;
-            html += '<div class="section-toggle ' + (blocked ? 'off' : 'on') + '" onclick="toggleSection(\'' + loginEsc + '\',\'' + sec + '\',' + (blocked ? 'true' : 'false') + ')">';
-            html += (blocked ? '&#128683;' : '&#10004;') + ' ' + sec;
-            html += '</div>';
+            html += '<div class="section-toggle ' + (blocked ? 'off' : 'on') + '" onclick="toggleSection(\'' + loginEsc + '\',\'' + sec + '\',' + (blocked ? 'true' : 'false') + ')">' +
+              (blocked ? '&#128683;' : '&#10004;') + ' ' + sec + '</div>';
           });
           html += '</div></div>';
         });
@@ -1755,6 +1660,7 @@ function toggleSection(login, section, currentlyBlocked) {
       if (res.success) { showToast(res.message, 'success'); loadSuperAdmin(); }
       else showToast(res.message, 'error');
     })
+    .withFailureHandler(function(err) { showToast("Xato: " + err.message, 'error'); })
     .toggleSectionForAdmin(login, section, block);
 }
 
@@ -1762,6 +1668,7 @@ function deleteAdmin(login) {
   if (!confirm("Bu adminni o'chirishni tasdiqlaysizmi?")) return;
   google.script.run
     .withSuccessHandler(function(res) { alert(res.message); if (res.success) loadSuperAdmin(); })
+    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
     .deleteAdminUser(login);
 }
 
@@ -1784,6 +1691,7 @@ function addNewAdmin() {
       alert(res.message);
       if (res.success) { closeAddAdminModal(); loadSuperAdmin(); }
     })
+    .withFailureHandler(function(err) { alert("Xato: " + err.message); })
     .addAdminBySuperAdmin(login, pass, fullName, 'admin');
 }
 
@@ -1826,17 +1734,17 @@ function initWordIframe() {
               wordIframeReady = true;
               loading.style.display = 'none';
               setupIframeHooks();
-            } catch(e) {
-              loading.innerHTML = '<p style="color:#f72585">Xato: ' + e.message + '</p>';
+            } catch (e) {
+              loading.innerHTML = '<p style="color:#f72585">Xato: ' + escapeHtml(e.message) + '</p>';
             }
           }, 800);
         });
       } else {
-        loading.innerHTML = '<p style="color:#f72585">Xato: ' + (res && res.message ? res.message : "Word yuklanmadi") + '</p>';
+        loading.innerHTML = '<p style="color:#f72585">Xato: ' + escapeHtml((res && res.message) || "Word yuklanmadi") + '</p>';
       }
     })
     .withFailureHandler(function(err) {
-      loading.innerHTML = '<p style="color:#f72585">Xato: ' + err.message + '</p>';
+      loading.innerHTML = '<p style="color:#f72585">Xato: ' + escapeHtml(err.message) + '</p>';
     })
     .getWebWordHtml();
 }
@@ -1848,8 +1756,8 @@ function setupIframeHooks() {
   try {
     win.saveLocal = function() { saveWordToDrive(); };
     win.exp = function() { saveWordToDrive(); };
-    try { if (typeof win.setAdminName === 'function') win.setAdminName(currentAdmin); } catch(e) {}
-  } catch(e) {}
+    if (typeof win.setAdminName === 'function') win.setAdminName(currentAdmin);
+  } catch (e) {}
 }
 
 function saveWordToDrive() {
@@ -1859,12 +1767,11 @@ function saveWordToDrive() {
   if (!doc) { showToast("Hujjat topilmadi", 'error'); return; }
   var sheets = Array.from(doc.querySelectorAll('.sheet'));
   if (sheets.length === 0) { showToast("Hujjat bo'sh!", 'error'); return; }
-  var combined = sheets.map(function(s) {
+  pendingHtmlContent = sheets.map(function(s) {
     var clone = s.querySelector('.sheet-content').cloneNode(true);
     clone.querySelectorAll('.table-hint').forEach(function(h) { h.remove(); });
     return clone.innerHTML;
   }).join('<div style="page-break-before:always"></div>');
-  pendingHtmlContent = combined;
   showToast("DOCX tayyorlanmoqda...");
   generateDocxBase64(function(base64) {
     if (!base64) { showToast("DOCX yaratib bo'lmadi", 'error'); return; }
@@ -1911,13 +1818,15 @@ function generateDocxBase64(callback) {
     z.file('word/_rels/document.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/aFChunk" Target="afchunk.mht"/></Relationships>');
     z.file('word/afchunk.mht', mht);
     z.file('word/document.xml', X + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="' + R + '"><w:body><w:altChunk r:id="rId1"/><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>');
-    z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}).then(function(blob) {
-      var reader = new FileReader();
-      reader.onload = function() { callback(reader.result.split(',')[1]); };
-      reader.onerror = function() { callback(null); };
-      reader.readAsDataURL(blob);
-    }).catch(function(err) { callback(null); });
-  } catch(e) { callback(null); }
+    z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
+      .then(function(blob) {
+        var reader = new FileReader();
+        reader.onload = function() { callback(reader.result.split(',')[1]); };
+        reader.onerror = function() { callback(null); };
+        reader.readAsDataURL(blob);
+      })
+      .catch(function() { callback(null); });
+  } catch (e) { callback(null); }
 }
 
 function openFilenameModal(defaultName) {
@@ -1945,21 +1854,19 @@ document.getElementById('filenameInput').addEventListener('keydown', function(e)
 function submitWordSave() {
   if (!pendingDocxBase64 && !pendingHtmlContent) { showToast("Saqlash uchun ma'lumot yo'q", 'error'); return; }
   showToast("Serverga saqlanmoqda...");
+  var onOk = function(res) {
+    if (res && res.success) {
+      if (res.docxUrl) currentDocUrl = res.docxUrl;
+      showToast(currentDocUrl ? "Hujjat saqlandi!" : "Saqlandi", 'success');
+      loadSavedDocs();
+    } else showToast((res && res.message) || "Xato", 'error');
+  };
+  var onErr = function(err) { showToast("Xato: " + err.message, 'error'); };
   if (currentDocUrl) {
-    google.script.run
-      .withSuccessHandler(function(res) {
-        if (res && res.success) { showToast("Hujjat yangilandi!", 'success'); loadSavedDocs(); }
-        else showToast((res && res.message) || "Xato", 'error');
-      })
-      .withFailureHandler(function(err) { showToast("Xato: " + err.message, 'error'); })
+    google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr)
       .updateWordDocument(currentAdmin, currentDocUrl, pendingFileName, pendingDocxBase64, pendingHtmlContent);
   } else {
-    google.script.run
-      .withSuccessHandler(function(res) {
-        if (res && res.success) { currentDocUrl = res.docxUrl || ""; showToast("Hujjat saqlandi!", 'success'); loadSavedDocs(); }
-        else showToast((res && res.message) || "Xato", 'error');
-      })
-      .withFailureHandler(function(err) { showToast("Xato: " + err.message, 'error'); })
+    google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr)
       .saveWordDocument(currentAdmin, pendingFileName, pendingDocxBase64, pendingHtmlContent);
   }
   setTimeout(function() { pendingDocxBase64 = ""; pendingHtmlContent = ""; pendingFileName = ""; }, 500);
@@ -1981,12 +1888,11 @@ function loadSavedDocs() {
       res.documents.forEach(function(d) {
         var isActive = (d.url === currentDocUrl);
         var urlEsc = escapeJs(d.url);
-        var nameEsc = escapeHtml(d.fileName || 'Hujjat');
-        html += '<div class="saved-doc-item' + (isActive ? ' active-doc' : '') + '" onclick="openSavedDoc(\'' + urlEsc + '\')">';
-        html += '<div class="doc-icon">&#128196;</div>';
-        html += '<div class="doc-info"><div class="doc-name">' + nameEsc + '</div><div class="doc-date">' + formatDateUz(d.date) + '</div></div>';
-        html += '<button class="doc-delete" onclick="event.stopPropagation();deleteSavedDoc(\'' + urlEsc + '\')" title="O\'chirish">&#128465;</button>';
-        html += '</div>';
+        html += '<div class="saved-doc-item' + (isActive ? ' active-doc' : '') + '" data-url="' + escapeHtml(d.url) + '" onclick="openSavedDoc(\'' + urlEsc + '\')">' +
+          '<div class="doc-icon">&#128196;</div>' +
+          '<div class="doc-info"><div class="doc-name">' + escapeHtml(d.fileName || 'Hujjat') + '</div><div class="doc-date">' + formatDateUz(d.date) + '</div></div>' +
+          '<button class="doc-delete" onclick="event.stopPropagation();deleteSavedDoc(\'' + urlEsc + '\')" title="O\'chirish">&#128465;</button>' +
+          '</div>';
       });
       listEl.innerHTML = html;
     })
@@ -1995,20 +1901,13 @@ function loadSavedDocs() {
     })
     .getMyWordDocuments(currentAdmin);
 }
-window.loadSavedDocs = loadSavedDocs;
 
 function formatDateUz(iso) {
   if (!iso) return '';
-  try {
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    var dd = String(d.getDate()).padStart(2, '0');
-    var mm = String(d.getMonth() + 1).padStart(2, '0');
-    var yyyy = d.getFullYear();
-    var hh = String(d.getHours()).padStart(2, '0');
-    var mi = String(d.getMinutes()).padStart(2, '0');
-    return dd + '.' + mm + '.' + yyyy + ' ' + hh + ':' + mi;
-  } catch(e) { return ''; }
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  var p = function(n) { return String(n).padStart(2, '0'); };
+  return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
 }
 
 function openSavedDoc(url) {
@@ -2042,7 +1941,7 @@ function loadHtmlIntoIframe(htmlContent) {
   var doc = iframe.contentDocument;
   var win = iframe.contentWindow;
   if (!doc || !win) return;
-  try { if (typeof win.loadHtml === 'function') { win.loadHtml(htmlContent); return; } } catch(e) {}
+  try { if (typeof win.loadHtml === 'function') { win.loadHtml(htmlContent); return; } } catch (e) {}
   var pagesWrap = doc.getElementById('pagesWrap');
   if (!pagesWrap) return;
   pagesWrap.innerHTML = '';
@@ -2062,7 +1961,7 @@ function loadHtmlIntoIframe(htmlContent) {
     sheet.appendChild(content);
     pagesWrap.appendChild(sheet);
   });
-  try { if (typeof win.selectSheet === 'function') win.selectSheet(0); } catch(e) {}
+  try { if (typeof win.selectSheet === 'function') win.selectSheet(0); } catch (e) {}
 }
 
 function newWordDoc() {
@@ -2072,11 +1971,11 @@ function newWordDoc() {
   currentDocUrl = "";
   var iframe = document.getElementById('wordIframe');
   if (iframe && wordIframeReady) {
-    var win = iframe.contentWindow;
     try {
+      var win = iframe.contentWindow;
       if (typeof win.clearAll === 'function') win.clearAll();
       else if (typeof win.addSheet === 'function') win.addSheet();
-    } catch(e) {}
+    } catch (e) {}
   }
   document.querySelectorAll('.saved-doc-item').forEach(function(el) { el.classList.remove('active-doc'); });
   showToast("Yangi hujjat yaratildi", 'success');
@@ -2085,15 +1984,14 @@ window.newWordDoc = newWordDoc;
 
 function hasContentInIframe() {
   try {
-    var iframe = document.getElementById('wordIframe');
-    var doc = iframe.contentDocument;
+    var doc = document.getElementById('wordIframe').contentDocument;
     var sheets = doc.querySelectorAll('.sheet');
     for (var i = 0; i < sheets.length; i++) {
       var content = sheets[i].querySelector('.sheet-content');
       if (content && content.textContent.trim().length > 0) return true;
     }
     return false;
-  } catch(e) { return false; }
+  } catch (e) { return false; }
 }
 
 function deleteSavedDoc(url) {
@@ -2108,7 +2006,7 @@ function deleteSavedDoc(url) {
           currentDocUrl = "";
           var iframe = document.getElementById('wordIframe');
           if (iframe && wordIframeReady) {
-            try { var win = iframe.contentWindow; if (typeof win.clearAll === 'function') win.clearAll(); } catch(e) {}
+            try { var win = iframe.contentWindow; if (typeof win.clearAll === 'function') win.clearAll(); } catch (e) {}
           }
         }
         loadSavedDocs();
@@ -2122,11 +2020,6 @@ window.deleteSavedDoc = deleteSavedDoc;
 // ================================================================
 // INIT
 // ================================================================
-setTimeout(function() {
-  var hujjatEl = document.getElementById('section-hujjat');
-  if (hujjatEl && hujjatEl.classList.contains('active')) loadHujjatSection();
-}, 500);
-
 document.addEventListener('keydown', function(e) {
   if ((e.ctrlKey || e.metaKey) && e.key === 's') {
     var activeEl = document.querySelector('.section.active');
@@ -2136,10 +2029,6 @@ document.addEventListener('keydown', function(e) {
     }
   }
 });
-
-if (!document.querySelector('.section.active')) {
-  document.getElementById('section-dars').classList.add('active');
-}
 </script>
 </body>
 </html>
