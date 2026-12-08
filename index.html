@@ -8,20 +8,18 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: #0a0e1a;
-    --bg2: #0f1524;
-    --surface: #151d30;
-    --surface2: #1c2740;
+    --bg: #071520;
+    --bg2: #0c1f30;
+    --surface: #11283d;
+    --surface2: #183450;
     --line: rgba(255,255,255,.07);
     --line2: rgba(255,255,255,.13);
-    --txt: #eef2f8;
-    --mut: #8a9ab5;
-    --prim: #4361ee;
-    --prim2: #2d47c9;
-    --gold: #f5b942;
-    --gold2: #c98f1a;
-    --green: #2ecc71;
-    --red: #e74c3c;
+    --txt: #eef5f8;
+    --mut: #8ea8b9;
+    --turq: #2bc4b5;
+    --turq2: #13786a;
+    --gold: #e2b555;
+    --gold2: #b47f2a;
     --terra: #d1694b;
     --top: 0px;
   }
@@ -36,86 +34,87 @@
   body::before {
     content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
     background:
-      radial-gradient(ellipse at 20% -10%, rgba(67,97,238,.15) 0%, transparent 55%),
-      radial-gradient(ellipse at 90% 110%, rgba(245,185,66,.08) 0%, transparent 55%);
+      linear-gradient(45deg, rgba(226,181,85,.03) 25%, transparent 25%) 0 0 / 28px 28px,
+      linear-gradient(-45deg, rgba(226,181,85,.03) 25%, transparent 25%) 0 0 / 28px 28px,
+      radial-gradient(ellipse at 50% -10%, #1d4f66 0%, transparent 60%);
   }
   [data-ic] { display: inline-flex; align-items: center; justify-content: center; }
   .sp { flex: 0 0 40px; }
   .sub { font-size: 12.5px; color: var(--mut); }
+  .star { color: var(--gold); font-style: normal; }
   .card {
     background: var(--surface); border: 1px solid var(--line);
-    border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    border-radius: 18px; padding: 16px; margin-bottom: 12px;
   }
   .card h3 { font-size: 16px; margin-bottom: 12px; }
   .lb { display: block; font-size: 12.5px; color: var(--mut); margin: 14px 0 6px; font-weight: 600; }
   .hint { font-size: 12px; color: var(--mut); margin-top: 10px; line-height: 1.5; }
   .note {
     font-size: 12.5px; line-height: 1.5; color: #f3d27a; margin-top: 12px; padding: 10px 12px;
-    background: rgba(245,185,66,.1); border: 1px solid rgba(245,185,66,.3); border-radius: 12px;
+    background: rgba(226,181,85,.1); border: 1px solid rgba(226,181,85,.3); border-radius: 12px;
   }
   .err-box {
     font-size: 13px; line-height: 1.5; color: #ffb8b8; margin-top: 10px; padding: 10px 12px;
-    background: rgba(231,76,60,.12); border: 1px solid rgba(231,76,60,.35); border-radius: 12px;
+    background: rgba(209,105,75,.15); border: 1px solid rgba(209,105,75,.35); border-radius: 12px;
   }
   .ok-box {
-    font-size: 13px; line-height: 1.5; color: #b8ffd0; margin-top: 10px; padding: 10px 12px;
-    background: rgba(46,204,113,.12); border: 1px solid rgba(46,204,113,.35); border-radius: 12px;
+    font-size: 13px; line-height: 1.5; color: #7fe6da; margin-top: 10px; padding: 10px 12px;
+    background: rgba(43,196,181,.12); border: 1px solid rgba(43,196,181,.35); border-radius: 12px;
   }
   input, select, textarea {
-    width: 100%; background: var(--bg2); border: 1px solid var(--line2); border-radius: 12px;
+    width: 100%; background: var(--bg2); border: 1px solid var(--line2); border-radius: 13px;
     padding: 12px 13px; color: var(--txt); font: inherit; font-size: 15px; outline: none;
     -webkit-user-select: text; user-select: text;
   }
-  input:focus, select:focus, textarea:focus { border-color: var(--prim); }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
   textarea { min-height: 80px; resize: vertical; }
   select option { color: #000; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    border: 0; border-radius: 12px; padding: 12px 16px; font: inherit; font-size: 14px; font-weight: 700;
+    border: 0; border-radius: 13px; padding: 11px 16px; font: inherit; font-size: 14px; font-weight: 700;
     cursor: pointer; white-space: nowrap;
-    background: linear-gradient(135deg, var(--prim), var(--prim2)); color: #fff;
+    background: linear-gradient(135deg, var(--turq), var(--turq2)); color: #041a17;
   }
-  .btn.gold { background: linear-gradient(135deg, #f5c95a, var(--gold2)); color: #1e1500; }
+  .btn.gold { background: linear-gradient(135deg, #f0cb72, var(--gold2)); color: #21170a; }
   .btn.ghost { background: var(--surface2); color: var(--txt); border: 1px solid var(--line2); }
-  .btn.danger { background: rgba(231,76,60,.16); color: #ffb8a6; border: 1px solid rgba(231,76,60,.35); }
-  .btn.green { background: rgba(46,204,113,.18); color: #b8ffd0; border: 1px solid rgba(46,204,113,.35); }
-  .btn.sm { padding: 8px 12px; font-size: 12.5px; border-radius: 10px; }
-  .btn.primary { width: 100%; padding: 14px; font-size: 15px; border-radius: 14px; }
+  .btn.danger { background: rgba(209,105,75,.16); color: #ffb8a6; border: 1px solid rgba(209,105,75,.35); }
+  .btn.green { background: rgba(43,196,181,.18); color: #7fe6da; border: 1px solid rgba(43,196,181,.35); }
+  .btn.sm { padding: 8px 12px; font-size: 12.5px; border-radius: 11px; }
+  .btn.primary { width: 100%; padding: 14px; font-size: 15px; border-radius: 15px; }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
   .tag {
     display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 9px;
     border-radius: 9px; margin-top: 2px; align-self: flex-start;
   }
-  .tag.gold { background: rgba(245,185,66,.16); color: #f3d27a; }
-  .tag.prim { background: rgba(67,97,238,.18); color: #8fa6ff; }
-  .tag.terra { background: rgba(231,76,60,.18); color: #ffb8a6; }
-  .tag.green { background: rgba(46,204,113,.16); color: #7fe6a5; }
+  .tag.gold { background: rgba(226,181,85,.16); color: #f3d27a; }
+  .tag.turq { background: rgba(43,196,181,.15); color: #7fe6da; }
+  .tag.terra { background: rgba(209,105,75,.18); color: #ffb8a6; }
   .empty {
     text-align: center; padding: 34px 16px; color: var(--mut);
     display: flex; flex-direction: column; gap: 6px; font-size: 14px;
   }
   .empty b { color: var(--txt); font-size: 15px; }
   .ico {
-    width: 52px; height: 52px; border-radius: 14px; flex: none; overflow: hidden;
-    display: flex; align-items: center; justify-content: center; font-size: 26px;
-    background: linear-gradient(145deg, #2d47c9, #1a2547); border: 1px solid rgba(255,255,255,.1);
+    width: 56px; height: 56px; border-radius: 16px; flex: none; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; font-size: 28px;
+    background: linear-gradient(145deg, #1d6c66, #0d3550); border: 1px solid rgba(255,255,255,.1);
   }
-  .ico.sm { width: 40px; height: 40px; border-radius: 11px; font-size: 20px; }
+  .ico.sm { width: 44px; height: 44px; border-radius: 13px; font-size: 22px; }
 
   /* LOGIN */
   #loginScreen {
     position: fixed; inset: 0; z-index: 50;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 24px;
-    background: radial-gradient(circle at 50% 35%, #1a2547, var(--bg) 75%);
+    background: radial-gradient(circle at 50% 35%, #1d4f66, var(--bg) 75%);
     overflow-y: auto;
   }
   #loginScreen .logo {
-    width: 80px; height: 80px; border-radius: 20px; margin-bottom: 18px;
+    width: 84px; height: 84px; border-radius: 22px; margin-bottom: 18px;
     display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, var(--prim), var(--gold2));
-    font-size: 38px;
-    box-shadow: 0 12px 40px rgba(67,97,238,.3);
+    background: linear-gradient(135deg, var(--turq), var(--gold2));
+    font-size: 42px;
+    box-shadow: 0 12px 40px rgba(43,196,181,.3);
   }
   #loginScreen h1 { font-size: 26px; margin-bottom: 6px; }
   #loginScreen .brand-sub { color: var(--mut); font-size: 14px; margin-bottom: 28px; }
@@ -132,22 +131,22 @@
     flex: 1; padding: 9px; text-align: center; font-size: 13px; font-weight: 600;
     border-radius: 9px; cursor: pointer; color: var(--mut); background: transparent; border: 0;
   }
-  #loginScreen .tab.on { background: var(--prim); color: #fff; }
+  #loginScreen .tab.on { background: var(--gold); color: #23180a; }
   #loginScreen .tg-info {
-    background: rgba(67,97,238,.1); border: 1px solid rgba(67,97,238,.3);
+    background: rgba(43,196,181,.1); border: 1px solid rgba(43,196,181,.3);
     border-radius: 12px; padding: 12px; margin-bottom: 14px; font-size: 13px;
     display: flex; align-items: center; gap: 10px;
   }
   #loginScreen .tg-info .tg-av {
     width: 36px; height: 36px; border-radius: 50%; flex: none;
-    background: linear-gradient(135deg, var(--prim2), var(--gold2));
+    background: linear-gradient(135deg, var(--turq2), var(--gold2));
     display: flex; align-items: center; justify-content: center; font-weight: 700;
   }
   #loginScreen .tg-info b { font-size: 13.5px; display: block; }
   #loginScreen .links {
     display: flex; justify-content: space-between; margin-top: 14px; font-size: 12.5px;
   }
-  #loginScreen .links a { color: var(--prim); text-decoration: none; cursor: pointer; }
+  #loginScreen .links a { color: var(--gold); text-decoration: none; cursor: pointer; }
 
   /* APP */
   #app {
@@ -156,56 +155,56 @@
   }
   .top {
     display: flex; align-items: center; justify-content: space-between;
-    padding: calc(var(--top) + 14px) 16px 10px;
+    padding: calc(var(--top) + 12px) 16px 8px;
   }
   .brand { display: flex; align-items: center; gap: 10px; }
   .mark {
     width: 32px; height: 32px; border-radius: 9px; flex: none;
     display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, var(--prim), var(--gold2)); font-size: 18px;
+    background: linear-gradient(135deg, var(--turq), var(--gold2)); font-size: 18px;
   }
-  .wm { font-size: 19px; font-weight: 700; letter-spacing: .2px; }
-  .wm b { color: var(--gold); }
+  .wm { font-size: 20px; font-weight: 500; letter-spacing: .3px; }
+  .wm b { font-weight: 800; color: var(--gold); margin-left: 2px; }
   .avatar {
     width: 38px; height: 38px; border-radius: 50%; overflow: hidden; flex: none;
-    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
-    background: linear-gradient(135deg, var(--prim2), var(--gold2)); border: 1.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center; font-weight: 700;
+    background: linear-gradient(135deg, var(--turq2), var(--gold2)); border: 1.5px solid var(--gold);
     cursor: pointer;
   }
   #main { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 110px; }
   .hero {
-    position: relative; overflow: hidden; border-radius: 20px; padding: 22px; margin-bottom: 14px;
-    background: linear-gradient(135deg, #1e2a52 0%, #0f1524 60%, #2a1d00 100%);
-    border: 1px solid rgba(245,185,66,.25); box-shadow: 0 12px 30px rgba(0,0,0,.3);
+    position: relative; overflow: hidden; border-radius: 22px; padding: 20px; margin-bottom: 14px;
+    background: linear-gradient(135deg, #0f5d5b 0%, #0e3450 58%, #4a3413 100%);
+    border: 1px solid rgba(226,181,85,.28); box-shadow: 0 12px 30px rgba(0,0,0,.25);
   }
   .hero::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(circle at 90% 10%, rgba(245,185,66,.18), transparent 45%);
+    background: radial-gradient(circle at 92% 8%, rgba(226,181,85,.2), transparent 45%);
   }
   .hero > * { position: relative; z-index: 1; }
   .eyebrow { font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); font-weight: 700; }
-  .hero h2 { font-size: 21px; margin: 6px 0 4px; }
-  .hero p { color: #c9d6ec; font-size: 13.5px; }
-  .sec { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 2px 10px; }
+  .hero h2 { font-size: 22px; margin: 6px 0 4px; }
+  .hero p { color: #c9dde6; font-size: 14px; }
+  .sec { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 2px 10px; }
   .sec h3 { font-size: 16px; font-weight: 700; }
   .count { font-size: 12px; color: var(--mut); }
   .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .menu-item {
     display: flex; flex-direction: column; gap: 10px; padding: 16px;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
     cursor: pointer; transition: all .2s;
   }
   .menu-item:active { background: var(--surface2); transform: scale(.98); }
   .menu-item .mi-ico {
-    width: 46px; height: 46px; border-radius: 12px; display: flex;
+    width: 46px; height: 46px; border-radius: 13px; display: flex;
     align-items: center; justify-content: center; font-size: 22px;
-    background: linear-gradient(135deg, var(--prim), var(--prim2));
+    background: linear-gradient(145deg, #1d6c66, #0d3550);
   }
   .menu-item b { font-size: 14.5px; }
   .menu-item span { font-size: 12px; color: var(--mut); }
   .app-row {
     display: flex; align-items: center; gap: 13px; padding: 13px; margin-bottom: 10px;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
     cursor: pointer;
   }
   .app-row:active { background: var(--surface2); }
@@ -214,15 +213,15 @@
   .nav {
     position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px;
     z-index: 10; display: flex; justify-content: space-around;
-    background: rgba(10,14,26,.96); backdrop-filter: blur(12px); border-top: 1px solid var(--line);
+    background: rgba(7,21,32,.94); backdrop-filter: blur(10px); border-top: 1px solid var(--line);
     padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   }
   .nav-btn {
     flex: 1; background: none; border: 0; color: var(--mut); cursor: pointer; font: inherit;
     display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0;
   }
-  .nav-btn span { font-size: 10.5px; font-weight: 600; }
-  .nav-btn.on { color: var(--prim); }
+  .nav-btn span { font-size: 11px; font-weight: 600; }
+  .nav-btn.on { color: var(--gold); }
   .screen {
     position: fixed; inset: 0; z-index: 40; background: var(--bg);
     display: flex; flex-direction: column;
@@ -240,7 +239,7 @@
     border: 1px solid var(--line); background: var(--surface); color: var(--txt);
     display: flex; align-items: center; justify-content: center;
   }
-  .dwrap { flex: 1; overflow-y: auto; padding: 18px 16px 40px; max-width: 560px; width: 100%; margin: 0 auto; }
+  .dwrap { flex: 1; overflow-y: auto; padding: 20px 16px 40px; max-width: 560px; width: 100%; margin: 0 auto; }
   .tbl-wrap { overflow-x: auto; margin: 10px 0; border-radius: 12px; border: 1px solid var(--line); }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
@@ -248,52 +247,49 @@
   tr:last-child td { border-bottom: 0; }
   .question {
     padding: 14px; margin-bottom: 10px;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
   }
   .question b { font-size: 14px; display: block; margin-bottom: 10px; }
   .opt {
     display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 6px;
-    background: var(--bg2); border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 11px;
     cursor: pointer; transition: all .15s;
   }
   .opt:active { background: var(--surface2); }
-  .opt.on { border-color: var(--prim); background: rgba(67,97,238,.12); }
+  .opt.on { border-color: var(--gold); background: rgba(226,181,85,.1); }
   .opt .let {
     width: 26px; height: 26px; border-radius: 50%; flex: none;
     display: flex; align-items: center; justify-content: center;
     background: var(--surface2); font-weight: 700; font-size: 12px;
   }
-  .opt.on .let { background: var(--prim); color: #fff; }
+  .opt.on .let { background: var(--gold); color: #23180a; }
   .toast {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 90;
-    background: #1a2547; border: 1px solid rgba(245,185,66,.4); color: var(--txt);
+    background: #0f2a40; border: 1px solid rgba(226,181,85,.4); color: var(--txt);
     padding: 11px 16px; border-radius: 14px; font-size: 14px; max-width: 88%; text-align: center;
-    box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
   }
-  .toast.err { background: #3a1a24; border-color: rgba(231,76,60,.4); color: #ffd6dc; }
+  .toast.err { background: #3a1a24; border-color: rgba(255,138,149,.4); color: #ffd6dc; }
   #splash {
     position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px;
-    background: radial-gradient(circle at 50% 40%, #1a2547, var(--bg) 70%);
+    background: radial-gradient(circle at 50% 40%, #17495f, var(--bg) 70%);
     transition: opacity .55s ease;
   }
   #splash.out { opacity: 0; pointer-events: none; }
   .splash-mark {
     width: 84px; height: 84px; border-radius: 22px;
     display: flex; align-items: center; justify-content: center; font-size: 42px;
-    background: linear-gradient(135deg, var(--prim), var(--gold2));
-    animation: pulse 1.8s ease-in-out infinite;
+    background: linear-gradient(135deg, var(--turq), var(--gold2));
+    animation: spin 14s linear infinite;
   }
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(67,97,238,.4); }
-    50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(67,97,238,0); }
-  }
-  .swm { font-size: 26px; font-weight: 700; }
-  .swm b { color: var(--gold); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .swm { font-size: 28px; font-weight: 500; letter-spacing: .3px; }
+  .swm b { color: var(--gold); font-weight: 800; }
   .pbar { width: 180px; height: 4px; border-radius: 4px; background: var(--line2); overflow: hidden; }
   .pbar b {
     display: block; height: 100%; width: 0; border-radius: 4px;
-    background: linear-gradient(90deg, var(--prim), var(--gold)); transition: width 1.1s ease-out;
+    background: linear-gradient(90deg, var(--turq), var(--gold)); transition: width 1.1s ease-out;
   }
 </style>
 </head>
@@ -504,7 +500,7 @@
   var TG = (window.Telegram && window.Telegram.WebApp) || null;
   if (TG) {
     try { TG.ready(); TG.expand(); } catch (e) {}
-    try { TG.setHeaderColor('#0a0e1a'); TG.setBackgroundColor('#0a0e1a'); } catch (e) {}
+    try { TG.setHeaderColor('#071520'); TG.setBackgroundColor('#071520'); } catch (e) {}
   }
 
   var INIT = (TG && TG.initData) || '';
@@ -518,17 +514,10 @@
   }
 
   var S = {
-    login: '',
-    fullName: '',
-    isSuperAdmin: false,
-    allowedSections: [],
-    blockedSections: [],
+    login: '', fullName: '', isSuperAdmin: false,
+    allowedSections: [], blockedSections: [],
     tab: 'home',
-    tgUsername: '',
-    tgFirstName: '',
-    tgChatId: '',
-    tgLinked: false,
-    cache: {}
+    tgUsername: '', tgFirstName: '', tgChatId: '', tgLinked: false
   };
 
   async function api(fn, args) {
@@ -567,9 +556,7 @@
     else if (btn._orig) { btn.textContent = btn._orig; }
   }
 
-  // ============================================================
-  //  IKONKALAR
-  // ============================================================
+  // IKONKALAR
   var I = {
     home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -591,9 +578,7 @@
            'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
   }
 
-  // ============================================================
-  //  LOGIN
-  // ============================================================
+  // LOGIN
   function showLoginTab(tab) {
     ['login', 'register', 'reset'].forEach(function (t) {
       var f = t === 'login' ? 'loginForm' : (t === 'register' ? 'registerForm' : 'resetForm');
@@ -617,6 +602,22 @@
     S.tgChatId = String(TG_USER.id || '');
   }
 
+  // Ilova ochilganda Telegram ma'lumotlarini yozish
+  async function registerTelegramOnStart() {
+    if (!INIT) return;
+    try {
+      var r = await api('registerTelegramUser', [{ initData: INIT }]);
+      if (r && r.success) {
+        S.tgUsername = r.username || S.tgUsername;
+        S.tgFirstName = r.first_name || S.tgFirstName;
+        S.tgChatId = r.telegram_id || S.tgChatId;
+        if (r.login) S.tgLinked = true;
+      }
+    } catch (e) {
+      console.warn('Telegram register xatosi:', e.message);
+    }
+  }
+
   async function doLogin() {
     var login = $('inLogin').value.trim();
     var pass = $('inPass').value;
@@ -632,19 +633,11 @@
       }
       S.login = r.login;
       S.isSuperAdmin = !!r.isSuperAdmin;
-      // Telegram'ni login bilan bog'lash
+      // Login bilan Telegram bog'lash (Telegram_Users dagi login ustuniga)
       if (INIT) {
-        try {
-          var link = await api('linkTelegramFromWebApp', [{ initData: INIT, login: login }]);
-          if (link && link.success) {
-            S.tgLinked = true;
-            S.tgUsername = link.username || S.tgUsername;
-            S.tgFirstName = link.firstName || S.tgFirstName;
-            S.tgChatId = link.chatId || S.tgChatId;
-          }
-        } catch (e) { /* ixtiyoriy */ }
+        try { await api('bindTelegramToLogin', [{ initData: INIT, login: login }]); S.tgLinked = true; }
+        catch (e) {}
       }
-      // Bo'limlar
       try {
         var sec = await api('getAllowedSections', [login]);
         if (sec && sec.success) {
@@ -652,7 +645,6 @@
           S.blockedSections = sec.blocked || [];
         }
       } catch (e) { S.allowedSections = ['dars', 'fayllar', 'testlar', 'natijalar', 'davomat', 'profil']; }
-      // To'liq ism
       try {
         var nm = await api('getProfileName', [login]);
         S.fullName = nm || '';
@@ -727,9 +719,6 @@
     }
   }
 
-  // ============================================================
-  //  APP'ga kirish
-  // ============================================================
   function enterApp() {
     $('loginScreen').hidden = true;
     $('app').hidden = false;
@@ -739,20 +728,15 @@
   }
 
   function logout() {
-    S.login = '';
-    S.fullName = '';
-    S.isSuperAdmin = false;
-    S.allowedSections = [];
-    S.blockedSections = [];
+    S.login = ''; S.fullName = ''; S.isSuperAdmin = false;
+    S.allowedSections = []; S.blockedSections = [];
     $('app').hidden = true;
     $('loginScreen').hidden = false;
     $('inPass').value = '';
     showLoginTab('login');
   }
 
-  // ============================================================
-  //  Menu / navigatsiya
-  // ============================================================
+  // MENU
   var MENU = [
     { id: 'dars',      title: 'Dars jadvali',   sub: 'Darslaringiz',        icon: '📅', sec: 'dars' },
     { id: 'fayllar',   title: 'Fayllar',        sub: 'Darslik yuklash',     icon: '📁', sec: 'fayllar' },
@@ -771,7 +755,6 @@
   function renderHome() {
     $('heroName').textContent = S.fullName ? ('Salom, ' + S.fullName + '!') : 'Salom!';
     $('heroSub').textContent = S.isSuperAdmin ? 'Super admin sifatida kirgansiz' : 'Bugungi darslaringizni ko\'ring';
-
     var html = '';
     MENU.forEach(function (m) {
       if (!canAccess(m.sec)) return;
@@ -783,12 +766,10 @@
     });
     if (S.isSuperAdmin) {
       html += '<div class="menu-item" data-act="tab" data-id="super">' +
-        '<div class="mi-ico" style="background:linear-gradient(135deg,#f5c95a,#c98f1a)">🛡️</div>' +
+        '<div class="mi-ico" style="background:linear-gradient(135deg,#f0cb72,#b47f2a)">🛡️</div>' +
         '<b>Super Admin</b><span>Boshqaruv paneli</span></div>';
     }
     $('menuGrid').innerHTML = html || '<div class="empty"><b>Bo\'limlar yo\'q</b><span>Admin bilan bog\'laning</span></div>';
-
-    // Dars jadvali
     loadSchedule();
   }
 
@@ -822,7 +803,6 @@
       b.classList.toggle('on', b.getAttribute('data-id') === tab);
     });
     $('main').scrollTop = 0;
-
     if (tab === 'dars') loadLessons();
     else if (tab === 'fayllar') loadFiles();
     else if (tab === 'testlar') loadTests();
@@ -832,9 +812,7 @@
     else if (tab === 'super') loadSuperAdmin();
   }
 
-  // ============================================================
-  //  DARS
-  // ============================================================
+  // DARS
   async function loadLessons() {
     $('lessonsList').innerHTML = '<p class="sub">Yuklanmoqda…</p>';
     try {
@@ -855,9 +833,7 @@
     }
   }
 
-  // ============================================================
-  //  FAYLLAR
-  // ============================================================
+  // FAYLLAR
   async function loadFiles() {
     $('filesList').innerHTML = '<p class="sub">Yuklanmoqda…</p>';
     try {
@@ -925,9 +901,7 @@
     } catch (e) { toast(e.message, true); }
   }
 
-  // ============================================================
-  //  TESTLAR
-  // ============================================================
+  // TESTLAR
   async function loadTests() {
     $('testsList').innerHTML = '<p class="sub">Yuklanmoqda…</p>';
     try {
@@ -976,9 +950,7 @@
     }
   }
 
-  // ============================================================
-  //  NATIJALAR
-  // ============================================================
+  // NATIJALAR
   async function loadGroups() {
     try {
       var groups = await api('getGroups', [S.login]);
@@ -1021,9 +993,7 @@
     }
   }
 
-  // ============================================================
-  //  DAVOMAT
-  // ============================================================
+  // DAVOMAT
   async function loadAttGroups() {
     try {
       var groups = await api('getGroupsFromStudents', [S.login]);
@@ -1044,7 +1014,7 @@
       }
       $('attendanceList').innerHTML = d.students.map(function (st) {
         var status = st.holat || '';
-        var color = status === 'Keldi' ? 'green' : (status === 'Kelmadi' ? 'terra' : 'prim');
+        var color = status === 'Keldi' ? 'turq' : (status === 'Kelmadi' ? 'terra' : 'gold');
         return '<div class="app-row">' +
           '<div class="ico sm">👤</div>' +
           '<div class="ainfo"><b>' + esc(st.fullName) + '</b>' +
@@ -1068,12 +1038,10 @@
     } catch (e) { toast(e.message, true); }
   }
 
-  // ============================================================
-  //  PROFIL
-  // ============================================================
+  // PROFIL
   function renderProfile() {
     var tgStatus = S.tgChatId
-      ? '<span class="tag green">✓ Ulangan</span>'
+      ? '<span class="tag turq">✓ Ulangan</span>'
       : '<span class="tag terra">Ulanmagan</span>';
     var html = '<div class="card">' +
       '<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">' +
@@ -1089,23 +1057,19 @@
         '<div class="sub">' + esc(S.tgUsername || '') + '</div></div>' +
         tgStatus +
       '</div>' +
-      '</div>';
-
-    html += '<div class="card"><h3>Ismni o\'zgartirish</h3>' +
+      '</div>' +
+      '<div class="card"><h3>Ismni o\'zgartirish</h3>' +
       '<input id="profName" placeholder="To\'liq ism" value="' + esc(S.fullName) + '">' +
       '<div style="margin-top:12px"><button class="btn primary" data-act="save-name">Saqlash</button></div>' +
-      '</div>';
-
-    html += '<div class="card"><h3>Parolni o\'zgartirish</h3>' +
+      '</div>' +
+      '<div class="card"><h3>Parolni o\'zgartirish</h3>' +
       '<input id="oldPass" type="password" placeholder="Hozirgi parol">' +
       '<input id="newPass" type="password" placeholder="Yangi parol" style="margin-top:10px">' +
       '<div style="margin-top:12px"><button class="btn primary" data-act="change-pass">O\'zgartirish</button></div>' +
-      '</div>';
-
-    html += '<div class="card">' +
+      '</div>' +
+      '<div class="card">' +
       '<button class="btn ghost primary" data-act="logout">Chiqish</button>' +
       '</div>';
-
     $('profileBox').innerHTML = html;
   }
 
@@ -1129,9 +1093,7 @@
     } catch (e) { toast(e.message, true); }
   }
 
-  // ============================================================
-  //  SUPER ADMIN
-  // ============================================================
+  // SUPER ADMIN
   async function loadSuperAdmin() {
     $('superStats').innerHTML = '<p class="sub">Yuklanmoqda…</p>';
     $('adminsList').innerHTML = '';
@@ -1144,7 +1106,6 @@
         '<div style="display:flex;justify-content:space-between">' +
           '<span class="sub">Bo\'limlar</span><b>' + (d.totalSections || 0) + '</b></div>' +
         '</div>';
-
       var admins = d.admins || [];
       if (!admins.length) { $('adminsList').innerHTML = '<div class="empty"><b>Admin yo\'q</b></div>'; return; }
       $('adminsList').innerHTML = admins.map(function (a) {
@@ -1152,7 +1113,7 @@
         return '<div class="card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
             '<div><b>' + esc(a.login) + '</b><div class="sub">' + esc(a.fullName || '') + '</div></div>' +
-            '<span class="tag ' + (a.role === 'admin' ? 'prim' : 'gold') + '">' + esc(a.role) + '</span>' +
+            '<span class="tag ' + (a.role === 'admin' ? 'turq' : 'gold') + '">' + esc(a.role) + '</span>' +
           '</div>' +
           '<div class="sub" style="margin-bottom:8px">Bloklangan: ' + (blocked.length ? blocked.join(', ') : 'yo\'q') + '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
@@ -1190,7 +1151,7 @@
       var blocked = cur || [];
       var isBlocked = blocked.indexOf(sec) >= 0;
       await api('toggleSectionForAdmin', [login, sec, !isBlocked]);
-      toast(isBlocked ? 'Ochilди' : 'Bloklandi');
+      toast(isBlocked ? 'Ochildi' : 'Bloklandi');
       loadSuperAdmin();
     } catch (e) { toast(e.message, true); }
   }
@@ -1204,9 +1165,6 @@
     } catch (e) { toast(e.message, true); }
   }
 
-  // ============================================================
-  //  DETAIL SCREEN
-  // ============================================================
   function openDetail(title) {
     $('detailTitle').textContent = title || 'Batafsil';
     $('detailScreen').hidden = false;
@@ -1217,15 +1175,12 @@
     $('detailBody').innerHTML = '';
   }
 
-  // ============================================================
-  //  HODISALAR
-  // ============================================================
+  // HODISALAR
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
     var act = el.getAttribute('data-act');
     var id = el.getAttribute('data-id');
-
     switch (act) {
       case 'login-tab': showLoginTab(el.getAttribute('data-tab')); break;
       case 'do-login': doLogin(); break;
@@ -1233,22 +1188,14 @@
       case 'req-reset': reqReset(); break;
       case 'do-reset': doReset(); break;
       case 'logout': logout(); break;
-
       case 'tab': go(id); break;
       case 'close-detail': closeDetail(); break;
       case 'open-test': openTest(id); break;
-
       case 'upload-file': uploadFile(); break;
       case 'del-file': delFile(id); break;
-
-      case 'change-group': changeGroup(el.value); break;
-      case 'change-subject': changeSubject(el.value); break;
-      case 'change-att-group': changeAttGroup(el.value); break;
       case 'att-mark': markAtt(el.getAttribute('data-id'), el.getAttribute('data-g'), el.getAttribute('data-s')); break;
-
       case 'save-name': saveName(); break;
       case 'change-pass': changePass(); break;
-
       case 'super-add': saAdd(); break;
       case 'sa-toggle': saToggle(el.getAttribute('data-login'), el.getAttribute('data-sec')); break;
       case 'sa-del': saDel(el.getAttribute('data-login')); break;
@@ -1264,16 +1211,12 @@
     else if (act === 'change-att-group') changeAttGroup(t.value);
   });
 
-  // ============================================================
-  //  ISHGA TUSHIRISH
-  // ============================================================
   document.querySelectorAll('[data-ic]').forEach(function (el) {
     el.innerHTML = ic(I[el.getAttribute('data-ic')], Number(el.getAttribute('data-s')) || 22);
   });
 
   var splashAt = Date.now();
   setTimeout(function () { $('sfill').style.width = '70%'; }, 60);
-
   function hideSplash() {
     $('sfill').style.width = '100%';
     var wait = Math.max(0, 1200 - (Date.now() - splashAt));
@@ -1283,8 +1226,10 @@
     }, wait);
   }
 
-  function init() {
+  async function init() {
     showTGInfo();
+    // Ilova ochilganda Telegram ma'lumotlarini saqlaymiz (login qilishdan oldin)
+    await registerTelegramOnStart();
     showLoginTab('login');
     $('loginScreen').hidden = false;
     hideSplash();
